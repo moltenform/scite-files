@@ -173,7 +173,7 @@ Override()	(new) Construye una nueva instancia del atributo Override
 BackedEnum::from(int|string $value): static	Convierte un escalar en una instancia de enum
 BackedEnum::tryFrom(int|string $value): ?static	Asocia un escalar a una instancia de enum o a null
 Closure::bind(Closure $closure, ?object $newThis, object|string|null $newScope = "static"): ?Closure	Duplicar un cierre con un objeto vinculado y ámbito de clase especificados
->bindTo(?object $newThis, object|string|null $newScope = "static"): ?Closure	(Closure) Duplica la cierre con un nuevo objeto vinculado y un nuevo contexto de clase.
+>bindTo(?object $newThis, object|string|null $newScope = "static"): ?Closure	(Closure) Duplica el cierre con un nuevo objeto vinculado y un nuevo ámbito de clase.
 >call(object $newThis, mixed ...$args): mixed	(Closure) Vincula y llama al cierre
 Closure()	(new) Constructor que anula la instanciación
 Closure::fromCallable(callable $callback): Closure	Convierte un 'callable' en un cierre
@@ -279,13 +279,13 @@ Serializable()	(new) Interfaz que permite personalizar la serialización
 stdClass()	(new) Una clase genérica vacía con propiedades dinámicas
 Stringable()	(new) La interfaz Stringable designa una clase que posee un método __toString()
 Throwable()	(new) Throwable es la interfaz base para cualquier objeto que pueda ser lanzado mediante una sentencia throw, incluyendo Error y Exception
-Traversable()	(new) Interfaz para detectar si una clase puede recorrerse mediante foreach
+Traversable()	(new) Una interfaz abstracta base no puede ser implementada sola
 TypeError()	(new) Una TypeError puede ser lanzada cuando: El valor que se define para una propiedad de clase no corresponde al tipo declarado de la propiedad correspondiente
 UnhandledMatchError()	(new) Una UnhandledMatchError es lanzada cuando el sujeto transmitido a una expresión match no es tratado por ningún brazo de esta misma expresión
 UnitEnum()	(new) La interfaz UnitEnum es automáticamente aplicada a todas las enumeraciones por el motor
 ValueError()	(new) Una ValueError se lanza cuando el tipo de un argumento es correcto pero su valor es incorrecto
-WeakMap()	(new) Un WeakMap es un array asociativo (o diccionario) que acepta objetos como claves
-DelayedTargetValidation()	(new) This attribute delays target validation errors for internal attributes from compile time to when the attribute is instantiated via the Reflection API
+WeakMap()	(new) WeakMap implementa ArrayAccess, Traversable (vía IteratorAggregate), y Countable, de modo que, en la mayoría de los casos, puede ser utilizado de la misma manera que un array asociativo
+DelayedTargetValidation()	(new) Este atributo retrasa los errores de validación del objetivo de los atributos internos desde el momento de la compilación hasta el momento en que el atributo es instanciado mediante la API Reflection
 array_all(array $array, callable $callback): bool	Verifica si todos los elementos del array validan la función de retrollamada
 array_any(array $array, callable $callback): bool	Verifica que al menos un elemento del array valide la función de retrollamada
 array_change_key_case(array $array, int $case = CASE_LOWER): array	Cambia la casse de todas las claves de un array
@@ -339,7 +339,7 @@ array_udiff_assoc(array $array, array ...$arrays, callable $value_compare_func):
 array_udiff_uassoc(array $array, array ...$arrays, callable $value_compare_func, callable $key_compare_func): array	Calcula la diferencia entre dos arrays asociativos, compara los datos y los índices con una función de retorno
 array_udiff(array $array, array ...$arrays, callable $value_compare_func): array	Calcula la diferencia entre dos arrays utilizando una función de retrollamada
 array_uintersect_assoc(array $array, array ...$arrays, callable $value_compare_func): array	Calcula la intersección de dos arrays con pruebas sobre el índice, compara los datos utilizando una función de retrollamada
-array_uintersect_uassoc(array $array1, array ...$arrays, callable $value_compare_func, callable $key_compare_func): array	Calcula la intersección de dos arrays con pruebas en el índice, compara los datos y los índices de los dos arrays utilizando una función de retrollamada separada
+array_uintersect_uassoc(array $array, array ...$arrays, callable $value_compare_func, callable $key_compare_func): array	Calcula la intersección de dos arrays con pruebas en el índice, compara los datos y los índices de los dos arrays utilizando una función de retrollamada separada
 array_uintersect(array $array, array ...$arrays, callable $value_compare_func): array	Calcula la intersección de dos arrays, compara los datos utilizando una función de retrollamada
 array_unique(array $array, int $flags = SORT_STRING): array	Elimina los valores duplicados de un array
 array_unshift(array &$array, mixed ...$values): int	Empila uno o más elementos al inicio de un array
@@ -526,7 +526,7 @@ getdate(?int $timestamp = null): array	Devuelve la fecha/hora
 gettimeofday(bool $as_float = false): array|float	Devuelve la hora actual
 gmdate(string $format, ?int $timestamp = null): string	Formatea una fecha/hora GMT/TUC
 gmmktime(int $hour, ?int $minute = null, ?int $second = null, ?int $month = null, ?int $day = null, ?int $year = null): int|false	Retorna el timestamp UNIX de una fecha GMT
-gmstrftime(string $format, ?int $timestamp = null): string|false	Formatea una fecha/hora GMT/TUC según la configuración local
+gmstrftime(string $format, ?int $timestamp = null): string|false	Formatea una fecha/hora GMT/UTC según la configuración local
 idate(string $format, ?int $timestamp = null): int|false	Formatea una parte de la hora/fecha local como un entero
 localtime(?int $timestamp = null, bool $associative = false): array	Obtiene la hora local
 microtime(bool $as_float = false): string|float	Devuelve el timestamp UNIX actual con microsegundos
@@ -544,6 +544,22 @@ timezone_offset_get()	Alias of DateTimeZone::getOffset
 timezone_open()	Alias of DateTimeZone::__construct
 timezone_transitions_get()	Alias of DateTimeZone::getTransitions
 timezone_version_get(): string	Lee la versión de la timezonedb
+>absolute(): Time\Duration	(Time\Duration) Devuelve el valor absoluto de la duración
+>add(Time\Duration $duration): Time\Duration	(Time\Duration) Suma una duración
+Time\Duration::compare(Time\Duration $a, Time\Duration $b): int	Compara dos duraciones
+Time\Duration()	(new) Constructor privado que impide la instanciación directa
+>divideBy(int $divisor): Time\Duration	(Time\Duration) Divide la duración por un divisor entero
+Time\Duration::fromHours(int $hours): Time\Duration	Crea una duración a partir de un número de horas
+Time\Duration::fromIso8601DurationString(string $specification): Time\Duration	Crea una duración a partir de una cadena de duración ISO 8601
+Time\Duration::fromMicroseconds(int $microseconds): Time\Duration	Crea una duración a partir de un número de microsegundos
+Time\Duration::fromMilliseconds(int $milliseconds): Time\Duration	Crea una duración a partir de un número de milisegundos
+Time\Duration::fromMinutes(int $minutes): Time\Duration	Crea una duración a partir de un número de minutos
+Time\Duration::fromNanoseconds(int $nanoseconds): Time\Duration	Crea una duración a partir de un número de nanosegundos
+Time\Duration::fromSeconds(int $seconds, int $nanoseconds = ?): Time\Duration	Crea una duración a partir de un número de segundos y nanosegundos
+>multiplyBy(int $factor): Time\Duration	(Time\Duration) Multiplica la duración por un factor entero
+>negate(): Time\Duration	(Time\Duration) Devuelve la duración con el signo opuesto
+>sub(Time\Duration $duration): Time\Duration	(Time\Duration) Resta una duración
+>__unserialize(array $data): void	(Time\Duration) Restaura una duración a partir de datos serializados
 DateError()	(new) Lanzada cuando la base de datos de los husos horarios no se encuentra, o contiene datos inválidos
 DateException()	(new) Clase padre de todas las excepciones Date/Time, para problemas relacionados con las entradas de usuario, o con los argumentos textuales libres que deben ser analizados
 DateInvalidOperationException()	(new) Lanzada por DateTimeImmutable::sub y DateTime::sub cuando se intenta una operación no soportada
@@ -556,6 +572,7 @@ DateRangeError()	(new) Lanzada por DateTime::getTimestamp, DateTimeImmutable::ge
 DateTimeImmutable()	(new) Representación de fecha y hora
 DateTimeInterface()	(new) DateTimeInterface fue creada tanto como parametro de retorno, como para las declaraciones de tipo de propiedad puedan aceptar tanto DateTimeImmutable o DateTime como valor
 DateTimeZone()	(new) Representación de una zona horaria
+Time\TimeException()	(new) La excepción base del espacio de nombres Time
 >close(): void	(Directory) Cierra el manejador de directorio
 >read(): string|false	(Directory) Lee una entrada desde el manejador de directorio
 >rewind(): void	(Directory) Reinicia el manejador de directorio
@@ -650,7 +667,7 @@ is_writable(string $filename): bool	Indica si un fichero es accesible en escritu
 is_writeable()	Alias of is_writable
 lchgrp(string $filename, string|int $group): bool	Cambiar la pertenencia al grupo de un enlace simbólico
 lchown(string $filename, string|int $user): bool	Cambia el propietario de un enlace simbólico
-link(string $target, string $link): bool	Crea un enlace
+link(string $target, string $link): bool	Crea un enlace físico
 linkinfo(string $path): int|false	Devuelve la información de un enlace
 lstat(string $filename): array|false	Devuelve información sobre un fichero o un enlace simbólico
 mkdir(string $directory, int $permissions = 0777, bool $recursive = false, ?resource $context = null): bool	Crea un directorio
@@ -681,15 +698,15 @@ fpm_get_status(): array|false	Devuelve el estado actual del pool FPM
 call_user_func_array(callable $callback, array $args): mixed	Llama a una función de retorno con los argumentos agrupados en un array
 call_user_func(callable $callback, mixed ...$args): mixed	Llama a una función de retorno proporcionada por el primer argumento
 create_function(string $args, string $code): string	Crea una función anónima
-forward_static_call_array(callable $callback, array $args): mixed	Llamar a un método estático y pasar los argumentos como matriz
-forward_static_call(callable $callback, mixed ...$args): mixed	Llamar a un método estático
+forward_static_call_array(callable $callback, array $args): mixed	Llama a una función de devolución de llamada con una matriz de parámetros, preservando la clase llamada actual
+forward_static_call(callable $callback, mixed ...$args): mixed	Llama a una función de devolución de llamada preservando la clase llamada actual
 func_get_arg(int $position): mixed	Devuelve un elemento de la lista de argumentos
 func_get_args(): array	Devuelve los argumentos de una función en forma de array
 func_num_args(): int	Devuelve el número de argumentos pasados a la función
 function_exists(string $function): bool	Indica si una función está definida
 get_defined_functions(bool $exclude_disabled = true): array	Lista todas las funciones definidas
 register_shutdown_function(callable $callback, mixed ...$args): void	Registra una función de retrollamada para ejecución al cierre
-register_tick_function(callable $callback, mixed ...$args): bool	Registra una función ejecutada en cada tick
+register_tick_function(callable $callback, mixed ...$args): true	Registra una función ejecutada en cada tick
 unregister_tick_function(callable $callback): void	Anula la función ejecutada en cada tick
 hash_algos(): array	Devuelve una lista de los algoritmos de hash registrados
 hash_copy(HashContext $context): HashContext	Copia un contexto de hachado
@@ -724,7 +741,7 @@ gc_mem_caches(): int	Libera memoria utilizada por el gestor de memoria de Zend E
 gc_status(): array	Obtiene información sobre el recolector de basura
 get_cfg_var(string $option): string|array|false	Devuelve el valor de una opción de PHP
 get_current_user(): string	Devuelve el nombre del propietario del script actual
-get_defined_constants(bool $categorize = false): array	Devuelve la lista de constantes y sus valores
+get_defined_constants(bool $categorize = false): array	Devuelve un array asociativo con los nombres de todas las constantes y sus valores
 get_extension_funcs(string $extension): array|false	Lista las funciones de una extensión
 get_include_path(): string|false	Lee el valor de la directiva de configuración include_path
 get_included_files(): array	Devuelve un array con los nombres de los ficheros que son incluidos en un script
@@ -748,7 +765,7 @@ ini_parse_quantity(string $shorthand): int	Devuelve el tamaño interpretado a pa
 ini_restore(string $option): void	Restaura el valor de la opción de configuración
 ini_set(string $option, string|int|float|bool|null $value): string|false	Modifica el valor de una opción de configuración
 memory_get_peak_usage(bool $real_usage = false): int	Devuelve la cantidad máxima de memoria asignada por PHP
-memory_get_usage(bool $real_usage = false): int	Indica la cantidad de memoria utilizada por PHP
+memory_get_usage(bool $real_usage = false): int	Indica la cantidad de memoria asignada al script PHP, o reservada al sistema por el gestor de memoria de PHP
 memory_reset_peak_usage(): void	Reinicia el uso máximo de memoria
 php_ini_loaded_file(): string|false	Obtiene la ruta de un archivo php.ini cargado
 php_ini_scanned_files(): string|false	Devuelve la lista de ficheros .ini analizados en los directorios de configuración adicionales
@@ -765,6 +782,17 @@ sys_get_temp_dir(): string	Devuelve la ruta del directorio utilizado para los fi
 version_compare(string $version1, string $version2, ?string $operator = null): int|bool	Comparar dos strings de versión en el formato de versiones de PHP
 zend_thread_id(): int	Devuelve un identificador único del hilo actual
 zend_version(): string	Lee la versión actual del motor Zend
+Io\Poll\Backend::getAvailableBackends(): array	Returns the backends available on the platform
+>isAvailable(): bool	(Io\Poll\Backend) Checks whether the backend is available on the platform
+>supportsEdgeTriggering(): bool	(Io\Poll\Backend) Checks whether the backend supports edge-triggered events
+>add(Io\Poll\Handle $handle, array $events, mixed $data = null): Io\Poll\Watcher	(Io\Poll\Context) Starts watching a handle
+Io\Poll\Context(Io\Poll\Backend $backend = Io\Poll\Backend::Auto)	(new) Creates a polling context
+>getBackend(): Io\Poll\Backend	(Io\Poll\Context) Returns the backend used by the context
+>wait(?Time\Duration $timeout = null, ?int $maxEvents = null): array	(Io\Poll\Context) Waits for events on the watched handles
+StreamPollHandle(resource $stream)	(new) Creates a poll handle for a stream
+>getStream(): resource	(StreamPollHandle) Returns the stream of the handle
+>isValid(): bool	(StreamPollHandle) Checks whether the stream is open and not at end-of-file
+Io\Poll\Handle()	(new) Represents something an Io\Poll\Context can watch
 json_decode(string $json, ?bool $associative = null, int $depth = 512, int $flags = ?): mixed	Decodifica una cadena JSON
 json_encode(mixed $value, int $flags = ?, int $depth = 512): string|false	Retorna la representación JSON de un valor
 json_last_error_msg(): string	Devuelve el mensaje del último error ocurrido durante la llamada a la función json_validate(), json_encode() o json_decode()
@@ -786,6 +814,7 @@ atanh(float $num): float	Arco tangente hiperbólica
 base_convert(string $num, int $from_base, int $to_base): string	Convierte un número entre bases arbitrarias
 bindec(string $binary_string): int|float	Convierte de binario a decimal
 ceil(int|float $num): float	Redondea al número superior
+clamp(mixed $value, mixed $min, mixed $max): mixed	Devuelve el valor dado si está dentro del rango; en caso contrario, devuelve el límite más cercano
 cos(float $num): float	Coseno
 cosh(float $num): float	Coseno hiperbólico
 decbin(int $num): string	Convierte de decimal a binario
@@ -867,11 +896,11 @@ getprotobyname(string $protocol): int|false	Devuelve el número de protocolo aso
 getprotobynumber(int $protocol): string|false	Devuelve el nombre de protocolo asociado a un número de protocolo
 getservbyname(string $service, string $protocol): int|false	Devuelve el número de puerto asociado a un servicio de Internet y un protocolo
 getservbyport(int $port, string $protocol): string|false	Devuelve el servicio de Internet que corresponde al puerto y protocolo
-header_register_callback(callable $callback): bool	Llamar a una función de cabecera
+header_register_callback(callable $callback): true	Llamar a una función de cabecera
 header_remove(?string $name = null): void	Elimina un encabezado HTTP
 header(string $header, bool $replace = true, int $response_code = ?): void	Envía un encabezado HTTP bruto
 headers_list(): array	Devuelve la lista de los encabezados de respuesta del script actual
-headers_sent(string &$filename = null, int &$line = null): bool	Indica si los encabezados HTTP ya han sido enviados
+headers_sent(string &$filename = null, int &$line = null): bool	Indica si los encabezados HTTP ya han sido enviados, o dónde
 http_clear_last_response_headers(): void	Borra los encabezados de respuesta HTTP almacenados
 http_get_last_response_headers(): ?array	Obtiene los últimos encabezados de respuesta HTTP
 http_response_code(int $response_code = ?): int|bool	Obtiene o define el código de respuesta HTTP
@@ -885,8 +914,8 @@ pfsockopen(string $hostname, int $port = -1, int &$error_code = null, string &$e
 request_parse_body(?array $options = null): array	Lee y analiza el cuerpo de la petición y devuelve el resultado
 setcookie(string $name, string $value = "", int $expires_or_options = ?, string $path = "", string $domain = "", bool $secure = false, bool $httponly = false): bool	Envía una cookie
 setcookie(string $name, string $value = "", array $options = []): bool	Envía una cookie
-setrawcookie(string $name, string $value = ?, int $expires_or_options = ?, string $path = ?, string $domain = ?, bool $secure = false, bool $httponly = false): bool	Envía un cookie sin codificar su valor en URL
-setrawcookie(string $name, string $value = ?, array $options = []): bool	Envía un cookie sin codificar su valor en URL
+setrawcookie(string $name, string $value = "", int $expires_or_options = ?, string $path = "", string $domain = "", bool $secure = false, bool $httponly = false): bool	Envía un cookie sin codificar su valor en URL
+setrawcookie(string $name, string $value = "", array $options = []): bool	Envía un cookie sin codificar su valor en URL
 socket_get_status()	Alias of stream_get_meta_data
 socket_set_blocking()	Alias of stream_set_blocking
 socket_set_timeout()	Alias of stream_set_timeout
@@ -985,7 +1014,7 @@ Reflection::getModifierNames(int $modifiers): array	Obtiene los nombres de los m
 ReflectionAttribute()	(new) Constructor privado para la desactivación de la instanciación
 >getArguments(): array	(ReflectionAttribute) Devuelve los argumentos pasados al atributo
 >getName(): string	(ReflectionAttribute) Devuelve el nombre del atributo
->getTarget(): int	(ReflectionAttribute) Devuelve el objetivo del atributo como máscara de bits
+>getTarget(): int	(ReflectionAttribute) Devuelve el objetivo sobre el que está declarado el atributo
 >isRepeated(): bool	(ReflectionAttribute) Indica si el atributo de este nombre ha sido repetido en elementos de código
 >newInstance(): object	(ReflectionAttribute) Instancia la clase del atributo representada por esta clase ReflectionAttribute y sus argumentos
 ReflectionClass(object|string $objectOrClass)	(new) Construye una ReflectionClass
@@ -1050,7 +1079,7 @@ ReflectionClass::export(mixed $argument, bool $return = false): string	Exporta u
 >newLazyProxy(callable $factory, int $options = ?): object	(ReflectionClass) Crear una nueva instancia proxy perezosa
 >resetAsLazyGhost(object $object, callable $initializer, int $options = ?): void	(ReflectionClass) Reinicia un objeto y lo marca como perezoso
 >resetAsLazyProxy(object $object, callable $factory, int $options = ?): void	(ReflectionClass) Reinicia un objeto y lo marca como perezoso
->setStaticPropertyValue(string $name, mixed $value): void	(ReflectionClass) Define el valor de una propiedad estática pública
+>setStaticPropertyValue(string $name, mixed $value): void	(ReflectionClass) Establece el valor de una propiedad estática
 >__toString(): string	(ReflectionClass) Crea una representación textual del objeto
 ReflectionClassConstant(object|string $class, string $constant)	(new) Construye una ReflectionClassConstant
 ReflectionClassConstant::export(mixed $class, string $name, bool $return = ?): string	Exporta
@@ -1070,7 +1099,7 @@ ReflectionClassConstant::export(mixed $class, string $name, bool $return = ?): s
 >isPublic(): bool	(ReflectionClassConstant) Verifica si la constante de clase es pública
 >__toString(): string	(ReflectionClassConstant) Devuelve la representación en forma de string del objeto ReflectionClassConstant
 ReflectionConstant(string $name)	(new) Construye un ReflectionConstant
->getAttributes(?string $name = null, int $flags = ?): array	(ReflectionConstant) Gets Attributes
+>getAttributes(?string $name = null, int $flags = ?): array	(ReflectionConstant) Obtiene los atributos
 >getExtension(): ?ReflectionExtension	(ReflectionConstant) Devuelve la ReflectionExtension de la extensión definitoria
 >getExtensionName(): string|false	(ReflectionConstant) Devuelve el nombre de la extensión definitoria
 >getFileName(): string|false	(ReflectionConstant) Devuelve el nombre del fichero que define
@@ -1219,6 +1248,7 @@ ReflectionProperty::export(mixed $class, string $name, bool $return = ?): string
 >getDocComment(): string|false	(ReflectionProperty) Recupera el comentario de documentación de una propiedad
 >getHook(PropertyHookType $type): ?ReflectionMethod	(ReflectionProperty) Devuelve un objeto de reflexión para un hook dado
 >getHooks(): array	(ReflectionProperty) Devuelve un array de todos los hooks en esta propiedad
+>getMangledName(): string	(ReflectionProperty) Obtiene el nombre modificado de la propiedad
 >getModifiers(): int	(ReflectionProperty) Obtiene los modificadores de propiedad
 >getName(): string	(ReflectionProperty) Obtiene el nombre de la propiedad
 >getRawValue(object $object): mixed	(ReflectionProperty) Devuelve el valor de la propiedad, evitando un hook get si está definido
@@ -1241,9 +1271,11 @@ ReflectionProperty::export(mixed $class, string $name, bool $return = ?): string
 >isProtected(): bool	(ReflectionProperty) Verifica si la propiedad es protegida
 >isProtectedSet(): bool	(ReflectionProperty) Verifica si la propiedad es protected en escritura
 >isPublic(): bool	(ReflectionProperty) Verifica si la propiedad es pública
+>isReadable(?string $scope, ?object $object = null): bool	(ReflectionProperty) Verifica si una propiedad puede leerse desde un ámbito dado
 >isReadOnly(): bool	(ReflectionProperty) Verifica si la propiedad es de solo lectura
 >isStatic(): bool	(ReflectionProperty) Verifica si la propiedad es estática
 >isVirtual(): bool	(ReflectionProperty) Determina si la propiedad es virtual
+>isWritable(?string $scope, ?object $object = null): bool	(ReflectionProperty) Verifica si una propiedad puede modificarse desde un ámbito dado
 >setAccessible(bool $accessible): void	(ReflectionProperty) Define la accesibilidad de una propiedad
 >setRawValue(object $object, mixed $value): void	(ReflectionProperty) Define la valor de una propiedad, omitiendo un hook de definición si está definido
 >setRawValueWithoutLazyInitialization(object $object, mixed $value): void	(ReflectionProperty) Define el valor bruto de una propiedad sin activar la inicialización perezosa
@@ -1293,7 +1325,7 @@ ArrayIterator(array|object $array = [], int $flags = ?)	(new) Construye un Array
 >getFlags(): int	(ArrayIterator) Recupera los flags de comportamiento
 >key(): string|int|null	(ArrayIterator) Devuelve la clave actual del array
 >ksort(int $flags = SORT_REGULAR): true	(ArrayIterator) Ordena las entradas por las claves
->natcasesort(): true	(ArrayIterator) Ordena naturalmente las entradas, sin tener en cuenta la casilla
+>natcasesort(): true	(ArrayIterator) Ordena naturalmente las entradas, sin distinguir mayúsculas de minúsculas
 >natsort(): true	(ArrayIterator) Ordena naturalmente las entradas
 >next(): void	(ArrayIterator) Desplaza a la siguiente entrada
 >offsetExists(mixed $key): bool	(ArrayIterator) Compruebar si el índice existe
@@ -1319,7 +1351,7 @@ ArrayObject(array|object $array = [], int $flags = ?, string $iteratorClass = Ar
 >getIteratorClass(): string	(ArrayObject) Lee el nombre de la clase de ArrayObject
 >ksort(int $flags = SORT_REGULAR): true	(ArrayObject) Ordena un array por clave
 >natcasesort(): true	(ArrayObject) Ordena un array utilizando el ordenamiento natural sin distinción de mayúsculas y minúsculas
->natsort(): true	(ArrayObject) Ordena los elementos con un tri natural
+>natsort(): true	(ArrayObject) Ordena los elementos con un ordenamiento natural
 >offsetExists(mixed $key): bool	(ArrayObject) Verifica si un índice existe
 >offsetGet(mixed $key): mixed	(ArrayObject) Devuelve el valor del índice especificado
 >offsetSet(mixed $key, mixed $value): void	(ArrayObject) Define $newval como valor en el $index especificado
@@ -1328,23 +1360,23 @@ ArrayObject(array|object $array = [], int $flags = ?, string $iteratorClass = Ar
 >setFlags(int $flags): void	(ArrayObject) Configura las opciones de comportamiento
 >setIteratorClass(string $iteratorClass): void	(ArrayObject) Define el nombre de la clase del iterador para el objeto ArrayObject
 >uasort(callable $callback): true	(ArrayObject) Ordena los elementos con una función de usuario
->uksort(callable $callback): true	(ArrayObject) Ordena los elementos por clave con una función utilitaria
+>uksort(callable $callback): true	(ArrayObject) Ordena los elementos por clave con una función de comparación definida por el usuario
 >unserialize(string $data): void	(ArrayObject) Deserialización de un ArrayObject
 CachingIterator(Iterator $iterator, int $flags = CachingIterator::CALL_TOSTRING)	(new) Construir un nuevo objeto CachingIterator para el iterador
->count(): int	(CachingIterator) El número de elementos en el iterador
+>count(): int	(CachingIterator) Devuelve el número de elementos en la caché
 >current(): mixed	(CachingIterator) Devuelve el elemento actual
 >getCache(): array	(CachingIterator) Recuperar el contenido de la caché
->getFlags(): int	(CachingIterator) Obtener las banderas utilizadas
+>getFlags(): int	(CachingIterator) Obtener los flags utilizados
 >hasNext(): bool	(CachingIterator) Comprueba que el iterador interno tenga un elemento siguiente válido
->key(): scalar	(CachingIterator) Devuelve la clave del elemento actual
+>key(): mixed	(CachingIterator) Devuelve la clave del elemento actual
 >next(): void	(CachingIterator) Desplaza el iterador adelante
->offsetExists(string $key): bool	(CachingIterator) Comprobar existencia de un índice
->offsetGet(string $key): mixed	(CachingIterator) El propósito offsetGet
->offsetSet(string $key, mixed $value): void	(CachingIterator) El propósito offsetSet
->offsetUnset(string $key): void	(CachingIterator) El propósito offsetUnset
+>offsetExists(string $key): bool	(CachingIterator) Comprueba si existe un elemento en la caché
+>offsetGet(string $key): mixed	(CachingIterator) Devuelve un elemento de la caché
+>offsetSet(string $key, mixed $value): void	(CachingIterator) Establece un elemento en la caché
+>offsetUnset(string $key): void	(CachingIterator) Elimina un elemento de la caché
 >rewind(): void	(CachingIterator) Rebobina el iterador
->setFlags(int $flags): void	(CachingIterator) El propósito de setFlags
->__toString(): string	(CachingIterator) Devolver la representación en formato cadena del elemento actual
+>setFlags(int $flags): void	(CachingIterator) Establece los flags del objeto CachingIterator
+>__toString(): string	(CachingIterator) Devuelve la representación en string del elemento actual
 >valid(): bool	(CachingIterator) Comprueba que el elemento actual sea válido
 >accept(): bool	(CallbackFilterIterator) Llama la llamada de retorno con el valor actual, la clave actual y el iterador interior como argumentos
 CallbackFilterIterator(Iterator $iterator, callable $callback)	(new) Crear un iterador filtrado desde otro iterador
@@ -1413,18 +1445,18 @@ LimitIterator(Iterator $iterator, int $offset = ?, int $limit = -1)	(new) Constr
 >rewind(): void	(LimitIterator) Reemplazar el iterador al inicio
 >seek(int $offset): int	(LimitIterator) Coloca el iterador en una posición dada
 >valid(): bool	(LimitIterator) Verifica si el elemento actual es válido
->attachIterator(Iterator $iterator, string|int|null $info = null): void	(MultipleIterator) Adjunta un iterador
+>attachIterator(Iterator $iterator, string|int|null $info = null): void	(MultipleIterator) Adjunta la información de un iterador
 MultipleIterator(int $flags = MultipleIterator::MIT_NEED_ALL | MultipleIterator::MIT_KEYS_NUMERIC)	(new) Construye un nuevo objeto MultipleIterator
 >containsIterator(Iterator $iterator): bool	(MultipleIterator) Verifica si un iterador está adjunto
 >countIterators(): int	(MultipleIterator) Obtiene el número de instancias de iteradores adjuntos
->current(): array	(MultipleIterator) Recupera las instancias de los iteradores adjuntos
+>current(): array	(MultipleIterator) Obtiene los elementos actuales de los iteradores adjuntos
 >detachIterator(Iterator $iterator): void	(MultipleIterator) Desanexa un iterador
 >getFlags(): int	(MultipleIterator) Obtiene información de un flag
->key(): array	(MultipleIterator) Recupera las instancias de los iteradores registrados
+>key(): array	(MultipleIterator) Obtiene las claves de los iteradores adjuntos
 >next(): void	(MultipleIterator) Desplaza hacia adelante todas las instancias de los iteradores adjuntos
 >rewind(): void	(MultipleIterator) Reinicia todas las instancias de iteradores adjuntos
->setFlags(int $flags): void	(MultipleIterator) Define flags
->valid(): bool	(MultipleIterator) Verifica la validez de un subiterador
+>setFlags(int $flags): void	(MultipleIterator) Define los flags
+>valid(): bool	(MultipleIterator) Verifica la validez de los iteradores adjuntos
 NoRewindIterator(Iterator $iterator)	(new) Construye un NoRewindIterator
 >current(): mixed	(NoRewindIterator) Obtener el valor actual
 >key(): mixed	(NoRewindIterator) Obtiene la clave actual
@@ -1441,8 +1473,8 @@ ParentIterator(RecursiveIterator $iterator)	(new) Construye un ParentIterator
 >getChildren(): ?RecursiveArrayIterator	(RecursiveArrayIterator) Devuelve un iterador para la entrada actual
 >hasChildren(): bool	(RecursiveArrayIterator) Devuelve si la entrada actual es un array o un objeto
 RecursiveCachingIterator(Iterator $iterator, int $flags = RecursiveCachingIterator::CALL_TOSTRING)	(new) Constructor
->getChildren(): ?RecursiveCachingIterator	(RecursiveCachingIterator) Devuelve el hijo del iterador interno como un CachingRecursiveIterator
->hasChildren(): bool	(RecursiveCachingIterator) Verifica si el elemento actual del iterador interno tiene un hijo
+>getChildren(): ?RecursiveCachingIterator	(RecursiveCachingIterator) Devuelve los hijos del iterador interno como un RecursiveCachingIterator
+>hasChildren(): bool	(RecursiveCachingIterator) Comprueba si el elemento actual del iterador interno tiene hijos
 RecursiveCallbackFilterIterator(RecursiveIterator $iterator, callable $callback)	(new) Crea un objeto RecursiveCallbackFilterIterator a partir de una interfaz RecursiveIterator
 >getChildren(): RecursiveCallbackFilterIterator	(RecursiveCallbackFilterIterator) Devuelve el iterador hijo interno contenido en un RecursiveCallbackFilterIterator
 >hasChildren(): bool	(RecursiveCallbackFilterIterator) Verifica si el elemento actual del iterador interno tiene un hijo
@@ -1600,7 +1632,7 @@ SplFixedArray::fromArray(array $array, bool $preserveKeys = true): SplFixedArray
 >getIterator(): Iterator	(SplFixedArray) Devuelve el iterador para recorrer el array
 >getSize(): int	(SplFixedArray) Obtiene el tamaño de el array
 >jsonSerialize(): array	(SplFixedArray) Devuelve una representación que puede ser convertida a JSON
->key(): int	(SplFixedArray) Devuelve los índices del array actual
+>key(): int	(SplFixedArray) Devuelve el índice del array actual
 >next(): void	(SplFixedArray) Mover a la siguiente entrada
 >offsetExists(int $index): bool	(SplFixedArray) Devuelve si el índice solicitado existe
 >offsetGet(int $index): mixed	(SplFixedArray) Devuelve el valor en el índice específicado
@@ -1704,15 +1736,16 @@ stream_bucket_append(resource $brigade, StreamBucket $bucket): void	Añade un co
 stream_bucket_make_writeable(resource $brigade): ?StreamBucket	Devuelve un objeto de compartimento desde el cuerpo para operaciones sobre el mismo
 stream_bucket_new(resource $stream, string $buffer): StreamBucket	Crea un nuevo compartimento para utilizarlo en el flujo actual
 stream_bucket_prepend(resource $brigade, StreamBucket $bucket): void	Añadir inicialmente un bucket a una brigada
+stream_clear_errors(): void	Descarta los errores de flujo almacenados
 stream_context_create(?array $options = null, ?array $params = null): resource	Crea un contexto de flujo
 stream_context_get_default(?array $options = null): resource	Lee el contexto por defecto de los flujos
 stream_context_get_options(resource $stream_or_context): array	Recuperar las opciones para un flujo/envoltura/contexto
 stream_context_get_params(resource $context): array	Lee los parámetros de un contexto
 stream_context_set_default(array $options): resource	Configura el contexto predeterminado de los flujos
-stream_context_set_option(resource $stream_or_context, string $wrapper, string $option_name, mixed $value): bool	Configura una opción para un flujo/gestor/contexto
+stream_context_set_option(resource $context, string $wrapper, string $option_name, mixed $value): true	Configura una opción para un flujo/gestor/contexto
 stream_context_set_options(resource $context, array $options): true	Define las opciones en el contexto especificado
 stream_context_set_params(resource $context, array $params): true	Configura los parámetros para un flujo/gestor/contexto
-stream_copy_to_stream(resource $from, resource $to, ?int $length = null, int $offset = ?): int|false	Copia datos desde un flujo hacia otro
+stream_copy_to_stream(resource $from, resource $to, ?int $length = null, int $offset = ?, ?resource $context = null): int|false	Copia datos desde un flujo hacia otro
 stream_filter_append(resource $stream, string $filter_name, int $mode = ?, mixed $params = ?): resource	Añade un filtro a un flujo al final de la lista
 stream_filter_prepend(resource $stream, string $filter_name, int $mode = ?, mixed $params = ?): resource	Adjunta un filtro a un flujo al inicio de la lista
 stream_filter_register(string $filter_name, string $class): bool	Registra un filtro de flujo
@@ -1723,12 +1756,13 @@ stream_get_line(resource $stream, int $length, string $ending = ""): string|fals
 stream_get_meta_data(resource $stream): array	Lee los encabezados y metadatos de los flujos
 stream_get_transports(): array	Lista los gestores de transporte de sockets disponibles
 stream_get_wrappers(): array	Lista los gestores de flujo
-stream_is_local(resource|string $stream): bool	Verifica si un flujo es local
+stream_is_local(resource|string $stream, ?resource $context = null): bool	Verifica si un flujo es local
 stream_isatty(resource $stream): bool	Verifica si un flujo es un TTY
+stream_last_errors(): array	Devuelve los errores almacenados de la operación de flujo más reciente
 (int $notification_code, int $severity, ?string $message, int $message_code, int $bytes_transferred, int $bytes_max): void	Una función de retrollamada para el parámetro de contexto notification
 stream_register_wrapper()	Alias of stream_wrapper_register
 stream_resolve_include_path(string $filename): string|false	Resuelve un nombre de fichero siguiendo las reglas de la ruta de inclusión
-stream_select(?array &$read, ?array &$write, ?array &$except, ?int $seconds, ?int $microseconds = null): int|false	Supervisa la modificación de uno o varios flujos
+stream_select(?array &$read, ?array &$write, ?array &$except, ?int $seconds, ?int $microseconds = null, ?resource $context = null): int|false	Ejecuta el equivalente de la llamada al sistema select() sobre los arrays de flujos dados con un tiempo límite especificado en segundos y microsegundos
 stream_set_blocking(resource $stream, bool $enable): bool	Configura el modo de bloqueo de un flujo
 stream_set_chunk_size(resource $stream, int $size): int	Cambia el tamaño del segmento del flujo
 stream_set_read_buffer(resource $stream, int $size): int	Configura el buffer de lectura de un flujo
@@ -1738,7 +1772,7 @@ stream_socket_accept(resource $socket, ?float $timeout = null, string &$peer_nam
 stream_socket_client(string $address, int &$error_code = null, string &$error_message = null, ?float $timeout = null, int $flags = STREAM_CLIENT_CONNECT, ?resource $context = null): resource|false	Abre una conexión de socket de Internet o Unix
 stream_socket_enable_crypto(resource $stream, bool $enable, ?int $crypto_method = null, ?resource $session_stream = null): int|bool	Activa o desactiva el cifrado para un socket ya conectado
 stream_socket_get_name(resource $socket, bool $remote): string|false	Lee el nombre del socket local o remoto
-stream_socket_pair(int $domain, int $type, int $protocol): array|false	Crea un par de sockets conectados e inseparables
+stream_socket_pair(int $domain, int $type, int $protocol, ?resource $context = null): array|false	Crea un par de sockets conectados e inseparables
 stream_socket_recvfrom(resource $socket, int $length, int $flags = ?, ?string &$address = null): string|false	Lee datos desde un socket, conectado o no
 stream_socket_sendto(resource $socket, string $data, int $flags = ?, string $address = ""): int|false	Envía un mensaje al socket, conectado o no
 stream_socket_server(string $address, int &$error_code = null, string &$error_message = null, int $flags = STREAM_SERVER_BIND | STREAM_SERVER_LISTEN, ?resource $context = null): resource|false	Crea un socket de servidor Unix o Internet
@@ -1750,6 +1784,7 @@ stream_wrapper_unregister(string $protocol): bool	Deja de registrar una envoltur
 >filter(resource $in, resource $out, int &$consumed, bool $closing): int	(php_user_filter) Llamado cuando se aplica un filtro
 >onClose(): void	(php_user_filter) Llamado cuando se cierra el filtro
 >onCreate(): bool	(php_user_filter) Llamado cuando se crea el filtro
+>getErrors(): array	(StreamException) Devuelve los errores de la operación de flujo fallida
 streamWrapper()	(new) Construye una nueva envoltura de flujo
 >dir_closedir(): bool	(streamWrapper) Cerrar un gestor de directorio
 >dir_opendir(string $path, int $options): bool	(streamWrapper) Abrir un gestor de directorio
@@ -1776,6 +1811,8 @@ streamWrapper()	(new) Construye una nueva envoltura de flujo
 >url_stat(string $path, int $flags): array|false	(streamWrapper) Lee la información sobre un fichero
 php_user_filter()	(new) Los hijos de esta clase se pasan a la función stream_filter_register
 StreamBucket()	(new) Un cubo de flujo (stream bucket) es una parte de un flujo que puede ser extraída de las brigadas de cubos
+StreamError()	(new) Un objeto StreamError describe un único error notificado por una operación de flujo
+StreamException()	(new) Se lanza una StreamException cuando una operación de flujo notifica un error terminante y la opción de contexto de flujo $error_mode está establecida en StreamErrorMode::Exception
 addcslashes(string $string, string $characters): string	Añade barras invertidas a un string, al estilo del lenguaje C
 addslashes(string $string): string	Añade barras invertidas en un string
 bin2hex(string $string): string	Convierte datos binarios en representación hexadecimal
@@ -1806,7 +1843,7 @@ join()	Alias of implode
 lcfirst(string $string): string	Pone el primer carácter en minúscula
 levenshtein(string $string1, string $string2, int $insertion_cost = 1, int $replacement_cost = 1, int $deletion_cost = 1): int	Calcula la distancia Levenshtein entre dos strings
 localeconv(): array	Lee la configuración local
-ltrim(string $string, string $characters = " \n\r\t\v\x00"): string	Elimina los espacios (u otros caracteres) del inicio de un string
+ltrim(string $string, string $characters = " \f\n\r\t\v\x00"): string	Elimina los espacios (u otros caracteres) del inicio de un string
 md5_file(string $filename, bool $binary = false): string|false	Calcula el md5 de un fichero
 md5(string $string, bool $binary = false): string	Calcula el md5 de un string
 metaphone(string $string, int $max_phonemes = ?): string	Calcula la clave metaphone
@@ -1821,7 +1858,7 @@ printf(string $format, mixed ...$values): int	Muestra una string formateada
 quoted_printable_decode(string $string): string	Convierte una string quoted-printable en una string de 8 bits
 quoted_printable_encode(string $string): string	Convierte un string de 8 bits en un string quoted-printable
 quotemeta(string $string): string	Protege los metacaracteres
-rtrim(string $string, string $characters = " \n\r\t\v\x00"): string	Elimina los espacios (u otros caracteres) al final de un string
+rtrim(string $string, string $characters = " \f\n\r\t\v\x00"): string	Elimina los espacios (u otros caracteres) al final de un string
 setlocale(int $category, ?string $locales, string ...$rest): string|false	Establece la información de configuración local
 setlocale(int $category, array $locale_array): string|false	Establece la información de configuración local
 sha1_file(string $filename, bool $binary = false): string|false	Calcula el sha1 de un fichero
@@ -1877,7 +1914,7 @@ substr_compare(string $haystack, string $needle, int $offset, ?int $length = nul
 substr_count(string $haystack, string $needle, int $offset = ?, ?int $length = null): int	Cuenta el número de ocurrencias de segmentos en un string
 substr_replace(array|string $string, array|string $replace, array|int $offset, array|int|null $length = null): string|array	Reemplaza un segmento en un string
 substr(string $string, int $offset, ?int $length = null): string	Devuelve un segmento de string
-trim(string $string, string $characters = " \n\r\t\v\x00"): string	Elimina los espacios (u otros caracteres) al inicio y al final de un string
+trim(string $string, string $characters = " \f\n\r\t\v\x00"): string	Elimina los espacios (u otros caracteres) al inicio y al final de un string
 ucfirst(string $string): string	Pone en mayúscula el primer carácter
 ucwords(string $string, string $separators = " \t\r\n\f\v"): string	Pone en mayúscula la primera letra de todas las palabras
 utf8_decode(string $string): string	Convierte una string UTF-8 a ISO-8859-1, reemplazando los caracteres no válidos o no representables.
@@ -1907,7 +1944,7 @@ Uri\Rfc3986\Uri(string $uri, ?Uri\Rfc3986\Uri $baseUrl = null)	(new) Construye e
 >getUserInfo(): ?string	(Uri\Rfc3986\Uri) Recupera el componente userinfo normalizado
 >getUsername(): ?string	(Uri\Rfc3986\Uri) Recupera el nombre de usuario normalizado
 Uri\Rfc3986\Uri::parse(string $uri, ?Uri\Rfc3986\Uri $baseUrl = null): ?static	Analiza una URI
->resolve(string $uri): static	(Uri\Rfc3986\Uri) Resuelve una URI con el objeto actual como URL base
+>resolve(string $uri): static	(Uri\Rfc3986\Uri) Resuelve una URI con el objeto actual como URI base
 >__serialize(): array	(Uri\Rfc3986\Uri) Serializa el objeto Uri
 >toRawString(): string	(Uri\Rfc3986\Uri) Recompone la URI sin procesar
 >toString(): string	(Uri\Rfc3986\Uri) Recompone la URI normalizada
@@ -1937,7 +1974,7 @@ Uri\WhatWg\Url::parse(string $uri, ?Uri\WhatWg\Url $baseUrl = null, array &$erro
 >__serialize(): array	(Uri\WhatWg\Url) Serializa el objeto Url
 >toAsciiString(): string	(Uri\WhatWg\Url) Recompone la URL como un string ASCII
 >toUnicodeString(): string	(Uri\WhatWg\Url) Recompone la URL como un string Unicode
->__unserialize(array $data): void	(Uri\WhatWg\Url) Deserializa el parámetro data en un objeto Url
+>__unserialize(array $data): void	(Uri\WhatWg\Url) Deserializa el array del parámetro data en un objeto Url
 >withFragment(?string $fragment): static	(Uri\WhatWg\Url) Modifica el componente de fragmento
 >withHost(?string $host): static	(Uri\WhatWg\Url) Modifica el componente de host
 >withPassword(?string $password): static	(Uri\WhatWg\Url) Modifica el componente de contraseña
@@ -2118,7 +2155,7 @@ dba_close(Dba\Connection $dba): void	Cierra una base DBA
 dba_delete(string|array $key, Dba\Connection $dba): bool	Elimina una línea en una base DBA
 dba_exists(string|array $key, Dba\Connection $dba): bool	Verifica si una clave DBA existe
 dba_fetch(string|array $key, Dba\Connection $dba, int $skip = ?): string|false	Lee los datos asociados a una clave DBA
-dba_fetch(string|array $key, int $skip, resource $dba): string	Lee los datos asociados a una clave DBA
+dba_fetch(string|array $key, int $skip, Dba\Connection $dba): string|false	Lee los datos asociados a una clave DBA
 dba_firstkey(Dba\Connection $dba): string|false	Lee la primera clave DBA
 dba_handlers(bool $full_info = false): array	Listar todos los gestores disponibles
 dba_insert(string|array $key, string $value, Dba\Connection $dba): bool	Inserta una entrada DBA
@@ -2155,7 +2192,7 @@ read_exif_data()	Alias of exif_read_data
 FFI::addr(FFI\CData &$ptr): FFI\CData	Crea un puntero no gestionado hacia datos C
 FFI::alignof(FFI\CData|FFI\CType &$ptr): int	Recupera el alineamiento
 FFI::arrayType(FFI\CType $type, array $dimensions): FFI\CType	Construye dinámicamente un nuevo tipo de array C
->cast(FFI\CType|string $type, FFI\CData|int|float|bool|null &$ptr): ?FFI\CData	(FFI) Realiza una conversión de tipo C
+>cast(FFI\CType|string $type, FFI\CData|int|float|bool|null &$ptr): FFI\CData	(FFI) Realiza una conversión de tipo C
 FFI::cdef(string $code = "", ?string $lib = null): FFI	Crea un nuevo objeto FFI
 FFI::free(FFI\CData &$ptr): void	Libera una estructura de datos no gestionada
 FFI::isNull(FFI\CData &$ptr): bool	Verifica si un objeto FFI\CData es un puntero nulo
@@ -2163,11 +2200,11 @@ FFI::load(string $filename): ?FFI	Carga las declaraciones C desde un archivo de 
 FFI::memcmp(string|FFI\CData &$ptr1, string|FFI\CData &$ptr2, int $size): int	Comparación de zonas de memoria
 FFI::memcpy(FFI\CData &$to, FFI\CData|string &$from, int $size): void	Copia de una zona de memoria en otra
 FFI::memset(FFI\CData &$ptr, int $value, int $size): void	Rellena una zona de memoria
-FFI(FFI\CType|string $type, bool $owned = true, bool $persistent = false): ?FFI\CData	(new) Crea una estructura de datos C
+FFI(FFI\CType|string $type, bool $owned = true, bool $persistent = false): FFI\CData	(new) Crea una estructura de datos C
 FFI::scope(string $name): FFI	Instancia un objeto FFI con las declaraciones C analizadas durante la precarga
 FFI::sizeof(FFI\CData|FFI\CType &$ptr): int	Recupera el tamaño de los datos o tipos C
 FFI::string(FFI\CData &$ptr, ?int $size = null): string	Crea una string PHP a partir de una zona de memoria
->type(string $type): ?FFI\CType	(FFI) Crea un objeto FFI\CType a partir de una declaración C
+>type(string $type): FFI\CType	(FFI) Crea un objeto FFI\CType a partir de una declaración C
 FFI::typeof(FFI\CData &$ptr): FFI\CType	Recupera el FFI\CType de FFI\CData
 FFI\CData()	(new) Los objetos FFI\CData pueden ser utilizados de diferentes maneras, como datos PHP normales: Los datos C de tipo escalar pueden ser leídos y asignados a través de la propiedad $cdata, por ejemplo
 FFI\CType()	(new) 
@@ -2192,7 +2229,7 @@ filter_id(string $name): int|false	Devuelve el ID del filtro al que pertenece un
 filter_input_array(int $type, array|int $options = FILTER_DEFAULT, bool $add_empty = true): array|false|null	Obtiene variables externas y opcionalmente las filtra
 filter_input(int $type, string $var_name, int $filter = FILTER_DEFAULT, array|int $options = ?): mixed	Toma una variable externa concreta por su nombre y opcionalmente la filtra
 filter_list(): array	Devuelve una lista de todos los filtros soportados
-filter_var_array(array $array, array|int $options = FILTER_DEFAULT, bool $add_empty = true): array|false|null	Obtiene múltiple variables y opcionalmente las filtra
+filter_var_array(array $array, array|int $options = FILTER_DEFAULT, bool $add_empty = true): array|false|null	Obtiene múltiples variables y opcionalmente las filtra
 filter_var(mixed $value, int $filter = FILTER_DEFAULT, array|int $options = ?): mixed	Filtra una variable con el filtro que se indique
 Filter\FilterException()	(new) La clase base para las Exception lanzadas por la extensión Filter
 Filter\FilterFailedException()	(new) Lanzada cuando un filtro de validación falla y el indicador FILTER_THROW_ON_FAILURE está activado
@@ -2439,6 +2476,8 @@ intl_get_error_code(): int	Lee el último código de error
 intl_get_error_message(): string	Lee la descripción del último error
 intl_is_failure(int $errorCode): bool	Verifica si un código de error indica un fallo
 grapheme_extract(string $haystack, int $size, int $type = GRAPHEME_EXTR_COUNT, int $offset = ?, int &$next = null): string|false	Extrae un grupo de grafemas de una cadena UTF-8
+grapheme_levenshtein(string $string1, string $string2, int $insertion_cost = 1, int $replacement_cost = 1, int $deletion_cost = 1, string $locale = ""): int|false	Calcula la distancia de Levenshtein entre dos cadenas en unidades de grafema
+grapheme_str_pad(string $string, int $length, string $pad_string = " ", int $pad_type = STR_PAD_RIGHT): string|false	Pad a string to a certain length in grapheme clusters with another string
 grapheme_str_split(string $string, int $length = 1): array|false	Divide una string en un array
 grapheme_stripos(string $haystack, string $needle, int $offset = ?, string $locale = ""): int|false	Encuentra la posición en grafema de la primera ocurrencia en una cadena, insensible a mayúsculas/minúsculas
 grapheme_stristr(string $haystack, string $needle, bool $beforeNeedle = false, string $locale = ""): string|false	Devuelve la parte de una cadena a partir de una ocurrencia
@@ -2446,7 +2485,7 @@ grapheme_strlen(string $string): int|false|null	Lee la longitud de una cadena en
 grapheme_strpos(string $haystack, string $needle, int $offset = ?, string $locale = ""): int|false	Encuentra la posición del primer grafema
 grapheme_strripos(string $haystack, string $needle, int $offset = ?, string $locale = ""): int|false	Encuentra la posición del último grafema, insensible a mayúsculas/minúsculas
 grapheme_strrpos(string $haystack, string $needle, int $offset = ?, string $locale = ""): int|false	Encuentra la posición del último grafema
-grapheme_strstr(string $haystack, string $needle, bool $beforeNeedle = false, string $locale = ""): string|false	Retorna la parte de una cadena a partir de una ocurrencia, insensible a mayúsculas/minúsculas
+grapheme_strstr(string $haystack, string $needle, bool $beforeNeedle = false, string $locale = ""): string|false	Retorna la parte de una cadena a partir de una ocurrencia, sensible a mayúsculas/minúsculas
 grapheme_substr(string $string, int $offset, ?int $length = null, string $locale = ""): string|false	Devuelve una parte de un string
 idn_to_ascii(string $domain, int $flags = IDNA_DEFAULT, int $variant = INTL_IDNA_VARIANT_UTS46, array &$idna_info = null): string|false	Convierte un nombre de dominio al formato IDNA ASCII
 idn_to_utf8(string $domain, int $flags = IDNA_DEFAULT, int $variant = INTL_IDNA_VARIANT_UTS46, array &$idna_info = null): string|false	Convierte el nombre de dominio IDNA ASCII a Unicode
@@ -2548,8 +2587,8 @@ intlcal_is_weekend(IntlCalendar $calendar, ?float $timestamp = null): bool	Indic
 intlcal_roll(IntlCalendar $calendar, int $field, int|bool $value): bool	Añade un valor a un campo sin reportarlo a los campos más significativos
 >set(int $field, int $value): true	(IntlCalendar) Define un campo de tiempo o varios campos comunes a la vez
 >set(int $year, int $month, int $dayOfMonth = NULL, int $hour = NULL, int $minute = NULL, int $second = NULL): true	(IntlCalendar) Define un campo de tiempo o varios campos comunes a la vez
-intlcal_set(IntlCalendar $cal, int $field, int $value): true	Define un campo de tiempo o varios campos comunes a la vez
-intlcal_set(IntlCalendar $cal, int $year, int $month, int $dayOfMonth = NULL, int $hour = NULL, int $minute = NULL, int $second = NULL): bool	Define un campo de tiempo o varios campos comunes a la vez
+intlcal_set(IntlCalendar $calendar, int $field, int $value): true	Define un campo de tiempo o varios campos comunes a la vez
+intlcal_set(IntlCalendar $calendar, int $year, int $month, int $dayOfMonth = NULL, int $hour = NULL, int $minute = NULL, int $second = NULL): true	Define un campo de tiempo o varios campos comunes a la vez
 >setDate(int $year, int $month, int $dayOfMonth): void	(IntlCalendar) Establece un campo de fecha
 >setDateTime(int $year, int $month, int $dayOfMonth, int $hour, int $minute, ?int $second = null): void	(IntlCalendar) Establece un campo de fecha y hora
 >setFirstDayOfWeek(int $dayOfWeek): true	(IntlCalendar) Define el día de inicio de la semana
@@ -2631,18 +2670,21 @@ IntlChar::toupper(int|string $codepoint): int|string|null	Convierte un carácter
 IntlDatePatternGenerator::create(?string $locale = null): ?IntlDatePatternGenerator	Crear una nueva instancia de IntlDatePatternGenerator
 >getBestPattern(string $skeleton): string|false	(IntlDatePatternGenerator) Determina el formato de fecha/hora más adecuado
 IntlGregorianCalendar(IntlTimeZone $tz = ?, string $locale = ?)	(new) Crear la clase del calendario gregoriano
-IntlGregorianCalendar(int $timeZoneOrYear, int $localeOrMonth, int $dayOfMonth)	(new) Crear la clase del calendario gregoriano
-IntlGregorianCalendar(int $timeZoneOrYear, int $localeOrMonth, int $dayOfMonth, int $hour, int $minute, int $second = ?)	(new) Crear la clase del calendario gregoriano
 IntlGregorianCalendar::createFromDate(int $year, int $month, int $dayOfMonth): static	Crear una nueva instancia de IntlGregorianCalendar a partir de una fecha
 IntlGregorianCalendar::createFromDateTime(int $year, int $month, int $dayOfMonth, int $hour, int $minute, ?int $second = null): static	Crear una nueva instancia de IntlGregorianCalendar a partir de una fecha y hora
 >getGregorianChange(): float	(IntlGregorianCalendar) Devuelve la fecha de cambio del calendario gregoriano
+intlgregcal_get_gregorian_change(IntlGregorianCalendar $calendar): float	Devuelve la fecha de cambio del calendario gregoriano
 >isLeapYear(int $year): bool	(IntlGregorianCalendar) Determina si el año dado es un año bisiesto
+intlgregcal_is_leap_year(IntlGregorianCalendar $calendar, int $year): bool	Determina si el año dado es un año bisiesto
 >setGregorianChange(float $timestamp): bool	(IntlGregorianCalendar) Establece la fecha de cambio del calendario gregoriano
+intlgregcal_set_gregorian_change(IntlGregorianCalendar $calendar, float $timestamp): bool	Establece la fecha de cambio del calendario gregoriano
 >current(): mixed	(IntlIterator) Obtiene el elemento actual
 >key(): mixed	(IntlIterator) Obtiene la clave actual
 >next(): void	(IntlIterator) Se desplaza al elemento siguiente
 >rewind(): void	(IntlIterator) Reubica el iterador en el primer elemento
 >valid(): bool	(IntlIterator) Verifica si la posición actual es válida
+IntlListFormatter(string $locale, int $type = IntlListFormatter::TYPE_AND, int $width = IntlListFormatter::WIDTH_WIDE)	(new) Crea una nueva instancia de IntlListFormatter
+>format(array $strings): string|false	(IntlListFormatter) Formatea una lista de elementos
 >getBreakIterator(): IntlBreakIterator	(IntlPartsIterator) Obtiene IntlBreakIterator, preservando así esta parte del iterador
 IntlRuleBasedBreakIterator(string $rules, bool $compiled = false)	(new) Crea un iterador desde un conjunto de reglas
 >getBinaryRules(): string|false	(IntlRuleBasedBreakIterator) Obtiene la forma binaria de las reglas compiladas
@@ -2702,6 +2744,8 @@ intltz_to_date_time_zone(IntlTimeZone $timezone): DateTimeZone|false	Convierte u
 intltz_use_daylight_time(IntlTimeZone $timezone): bool	Verifica si este huso horario utiliza la hora de verano
 Locale::acceptFromHttp(string $header): string|false	Determina la mejor configuración local a partir del encabezado HTTP "Accept-Language"
 locale_accept_from_http(string $header): string|false	Determina la mejor configuración local a partir del encabezado HTTP "Accept-Language"
+Locale::addLikelySubtags(string $locale): string|false	Añade las subetiquetas probables a una locale
+locale_add_likely_subtags(string $locale): string|false	Añade las subetiquetas probables a una locale
 Locale::canonicalize(string $locale): ?string	Canoniza la cadena que representa la configuración local
 Locale::composeLocale(array $subtags): string|false	Retorna un identificador de configuración regional correcto
 locale_compose(array $subtags): string|false	Retorna un identificador de configuración regional correcto
@@ -2729,10 +2773,12 @@ Locale::getRegion(string $locale): ?string	Devuelve un código para la región d
 locale_get_region(string $locale): ?string	Devuelve un código para la región de la configuración local
 Locale::getScript(string $locale): ?string	Devuelve un código para el script de la configuración local
 locale_get_script(string $locale): ?string	Devuelve un código para el script de la configuración local
-Locale::isRightToLeft(string $locale = ""): bool	Comprueba si una configuración regional usa un sistema de escritura de derecha a izquierda
-locale_is_right_to_left(string $locale = ""): bool	Comprueba si una configuración regional usa un sistema de escritura de derecha a izquierda
+Locale::isRightToLeft(string $locale): bool	Comprueba si una configuración regional usa un sistema de escritura de derecha a izquierda
+locale_is_right_to_left(string $locale): bool	Comprueba si una configuración regional usa un sistema de escritura de derecha a izquierda
 Locale::lookup(array $languageTag, string $locale, bool $canonicalize = false, ?string $defaultLocale = null): ?string	Búsqueda en la lista de la mejor lengua
 locale_lookup(array $languageTag, string $locale, bool $canonicalize = false, ?string $defaultLocale = null): ?string	Búsqueda en la lista de la mejor lengua
+Locale::minimizeSubtags(string $locale): string|false	Elimina las subetiquetas probables de una locale
+locale_minimize_subtags(string $locale): string|false	Elimina las subetiquetas probables de una locale
 Locale::parseLocale(string $locale): ?array	Devuelve los subelementos de la configuración regional
 locale_parse(string $locale): ?array	Devuelve los subelementos de la configuración regional
 Locale::setDefault(string $locale): true	Configura la configuración local por defecto
@@ -2863,7 +2909,7 @@ ResourceBundle()	(new) Las aplicaciones localizadas suelen necesitar manipular d
 litespeed_finish_request(): bool	Flushes all response data to the client
 litespeed_request_headers()	Alias of apache_request_headers
 litespeed_response_headers()	Alias of apache_response_headers
-mb_check_encoding(array|string|null $value = null, ?string $encoding = null): bool	Verifica si las cadenas son válidas para el encodage especificado
+mb_check_encoding(array|string|null $value = null, ?string $encoding = null): bool	Verifica si las cadenas son válidas para el codificación especificada
 mb_chr(int $codepoint, ?string $encoding = null): string|false	Devuelve un carácter por su valor de punto de código Unicode
 mb_convert_case(string $string, int $mode, ?string $encoding = null): string	Realiza una conversión a mayúsculas/minúsculas de un string
 mb_convert_encoding(array|string $string, string $to_encoding, array|string|null $from_encoding = null): array|string|false	Convertir una cadena de un codificación de caracteres a otra
@@ -2900,7 +2946,7 @@ mb_ltrim(string $string, ?string $characters = null, ?string $encoding = null): 
 mb_ord(string $string, ?string $encoding = null): int|false	Obtiene el punto de código Unicode de un carácter
 mb_output_handler(string $string, int $status): string	Función de tratamiento de los despliegues
 mb_parse_str(string $string, array &$result): bool	Analiza los datos HTTP GET/POST/COOKIE y asigna las variables globales
-mb_preferred_mime_name(string $encoding): string|false	Detecta la codificación MIME
+mb_preferred_mime_name(string $encoding): string|false	Obtiene la cadena del juego de caracteres MIME
 mb_regex_encoding(?string $encoding = null): string|bool	Define/Recupera la codificación de caracteres para las expresiones regulares multioctetos
 mb_regex_set_options(?string $options = null): string	Lee y modifica las opciones de las funciones de expresión regular con soporte para caracteres multibyte
 mb_rtrim(string $string, ?string $characters = null, ?string $encoding = null): string	Elimina los espacios (u otros caracteres) del final de un string
@@ -2911,18 +2957,18 @@ mb_str_pad(string $string, int $length, string $pad_string = " ", int $pad_type 
 mb_str_split(string $string, int $length = 1, ?string $encoding = null): array	Para una cadena multibyte dada, devuelve un array de sus caracteres
 mb_strcut(string $string, int $start, ?int $length = null, ?string $encoding = null): string	Corta una parte de string
 mb_strimwidth(string $string, int $start, int $width, string $trim_marker = "", ?string $encoding = null): string	Trunca una cadena
-mb_stripos(string $haystack, string $needle, int $offset = ?, ?string $encoding = null): int|false	Encuentra la primera ocurrencia de una cadena en otra, sin tener en cuenta la casilla
-mb_stristr(string $haystack, string $needle, bool $before_needle = false, ?string $encoding = null): string|false	Encuentra la primera ocurrencia de una cadena en otra, sin tener en cuenta la casilla
+mb_stripos(string $haystack, string $needle, int $offset = ?, ?string $encoding = null): int|false	Encuentra la primera ocurrencia de una cadena en otra, sin distinguir mayúsculas de minúsculas
+mb_stristr(string $haystack, string $needle, bool $before_needle = false, ?string $encoding = null): string|false	Encuentra la primera ocurrencia de una cadena en otra, sin distinguir mayúsculas de minúsculas
 mb_strlen(string $string, ?string $encoding = null): int	Devuelve la longitud de una cadena
-mb_strpos(string $haystack, string $needle, int $offset = ?, ?string $encoding = null): int|false	Localiza la primera ocurrencia de un carácter en una cadena
+mb_strpos(string $haystack, string $needle, int $offset = ?, ?string $encoding = null): int|false	Busca la posición de la primera ocurrencia de un string en otro string
 mb_strrchr(string $haystack, string $needle, bool $before_needle = false, ?string $encoding = null): string|false	Encuentra la última ocurrencia de un carácter de una cadena en otra
 mb_strrichr(string $haystack, string $needle, bool $before_needle = false, ?string $encoding = null): string|false	Encuentra la última ocurrencia de un carácter de una cadena en otra, sin distinción de mayúsculas y minúsculas
-mb_strripos(string $haystack, string $needle, int $offset = ?, ?string $encoding = null): int|false	Encuentra la posición de la última ocurrencia de una cadena en otra, sin tener en cuenta la casilla
+mb_strripos(string $haystack, string $needle, int $offset = ?, ?string $encoding = null): int|false	Encuentra la posición de la última ocurrencia de una cadena en otra, sin distinguir mayúsculas de minúsculas
 mb_strrpos(string $haystack, string $needle, int $offset = ?, ?string $encoding = null): int|false	Localiza la última ocurrencia de un carácter en una cadena
 mb_strstr(string $haystack, string $needle, bool $before_needle = false, ?string $encoding = null): string|false	Encuentra la primera ocurrencia de una cadena en otra
 mb_strtolower(string $string, ?string $encoding = null): string	Convierte todos los caracteres a minúsculas
 mb_strtoupper(string $string, ?string $encoding = null): string	Convierte todos los caracteres a mayúsculas
-mb_strwidth(string $string, ?string $encoding = null): int	Devuelve el tamaño de una cadena
+mb_strwidth(string $string, ?string $encoding = null): int	Devuelve la anchura de una cadena
 mb_substitute_character(string|int|null $substitute_character = null): string|int|bool	Define/Recupera los caracteres de sustitución
 mb_substr_count(string $haystack, string $needle, ?string $encoding = null): int	Cuenta el número de ocurrencias de una subcadena
 mb_substr(string $string, int $start, ?int $length = null, ?string $encoding = null): string	Extrae una subcadena
@@ -2944,7 +2990,7 @@ pcntl_getcpu(): int	Obtiene el número de CPU en la que el proceso llamante se e
 pcntl_getcpuaffinity(?int $process_id = null): array|false	Devuelve la afinidad de CPU de un proceso
 pcntl_getpriority(?int $process_id = null, int $mode = PRIO_PROCESS): int|false	Devuelve la prioridad de un proceso
 pcntl_getqos_class(): Pcntl\QosClass	Obtiene la clase de calidad de servicio del hilo actual
-pcntl_rfork(int $flags, int $signal = ?): int	Manipula los recursos del proceso
+pcntl_rfork(int $flags, int $signal = ?): int	Manipula los recursos de un proceso
 pcntl_setcpuaffinity(?int $process_id = null, array $cpu_ids = []): bool	Define la afinidad de CPU de un proceso
 pcntl_setns(?int $process_id = null, int $nstype = CLONE_NEWNET): bool	Reasocia el proceso llamante con un espacio de nombres de otro proceso
 pcntl_setpriority(int $priority, ?int $process_id = null, int $mode = PRIO_PROCESS): bool	Cambia la prioridad de un proceso
@@ -2987,6 +3033,7 @@ pdo_drivers(): array	Devuelve la lista de controladores PDO disponibles
 >quote(string $string, int $type = PDO::PARAM_STR): string|false	(PDO) Protege una cadena para usarla en una consulta SQL PDO
 >rollBack(): bool	(PDO) Anula una transacción
 >setAttribute(int $attribute, mixed $value): bool	(PDO) Configura un atributo PDO
+>getCode(): int|string	(PDOException) Obtiene el código de error SQLSTATE
 >bindColumn(string|int $column, mixed &$var, int $type = PDO::PARAM_STR, int $maxLength = ?, mixed $driverOptions = null): bool	(PDOStatement) Vincula una columna a una variable PHP
 >bindParam(string|int $param, mixed &$var, int $type = PDO::PARAM_STR, int $maxLength = ?, mixed $driverOptions = null): bool	(PDOStatement) Vincula un parámetro a una variable específica
 >bindValue(string|int $param, mixed $value, int $type = PDO::PARAM_STR): bool	(PDOStatement) Asocia un valor a un parámetro
@@ -3004,7 +3051,7 @@ pdo_drivers(): array	Devuelve la lista de controladores PDO disponibles
 >fetchColumn(int $column = ?): mixed	(PDOStatement) Devuelve una columna de la siguiente fila de un conjunto de resultados
 >fetchObject(?string $class = "stdClass", array $constructorArgs = []): object|false	(PDOStatement) Recupera la siguiente línea y la devuelve como objeto
 >getAttribute(int $name): mixed	(PDOStatement) Recupera un atributo de consulta
->getColumnMeta(int $column): array|false	(PDOStatement) Devuelve las metadatos para una columna de un conjunto de resultados
+>getColumnMeta(int $column): array|false	(PDOStatement) Devuelve los metadatos de una columna de un conjunto de resultados
 >getIterator(): Iterator	(PDOStatement) Devuelve un iterador sobre el conjunto de resultados
 >nextRowset(): bool	(PDOStatement) Avance al siguiente conjunto de resultados de un manejador de conjuntos de resultados múltiples
 >rowCount(): int	(PDOStatement) Devuelve el número de filas afectadas por la última llamada a la función PDOStatement::execute()
@@ -3028,11 +3075,11 @@ Phar::canWrite(): bool	Determina si la extensión phar soporta la creación y es
 >compressFiles(int $compression): void	(Phar) Comprime todos los ficheros del archivo Phar actual
 Phar(string $filename, int $flags = FilesystemIterator::SKIP_DOTS | FilesystemIterator::UNIX_PATHS, ?string $alias = null)	(new) Construye un objeto de archivo Phar
 >convertToData(?int $format = null, ?int $compression = null, ?string $extension = null): ?PharData	(Phar) Convierte un archivo phar en un fichero no ejecutable
->convertToExecutable(?int $format = null, ?int $compression = null, ?string $extension = null): ?Phar	(Phar) Convierte un archivo phar a otro formato de archivo de archivo phar ejecutable
+>convertToExecutable(?int $format = null, ?int $compression = null, ?string $extension = null): ?Phar	(Phar) Convierte un archivo phar a otro formato de archivo phar ejecutable
 >copy(string $from, string $to): true	(Phar) Copia un fichero perteneciente a un archivo hacia otro fichero del mismo archivo
 >count(int $mode = COUNT_NORMAL): int	(Phar) Devuelve el número de entradas (ficheros) en el archivo Phar
 Phar::createDefaultStub(?string $index = null, ?string $webIndex = null): string	Crea un contenedor de carga de un archivo Phar
->decompress(?string $extension = null): ?Phar	(Phar) Descomprime el archivo tar completo
+>decompress(?string $extension = null): ?Phar	(Phar) Descomprime el archivo Phar completo
 >decompressFiles(): true	(Phar) Descomprime todos los ficheros del archivo Phar actual
 >delMetadata(): true	(Phar) Elimina los metadatos globales del phar
 >delete(string $localName): true	(Phar) Elimina un fichero dentro de un archivo phar
@@ -3203,7 +3250,7 @@ session_reset(): bool	Restablece el array de sesión con los valores originales
 session_save_path(?string $path = null): string|false	Lee y/o modifica la ruta de guardado de las sesiones
 session_set_cookie_params(int $lifetime_or_options, ?string $path = null, ?string $domain = null, ?bool $secure = null, ?bool $httponly = null): bool	Modifica los parámetros de la cookie de sesión
 session_set_cookie_params(array $lifetime_or_options): bool	Modifica los parámetros de la cookie de sesión
-session_set_save_handler(callable $open, callable $close, callable $read, callable $write, callable $destroy, callable $gc, callable $create_sid = ?, callable $validate_sid = ?, callable $update_timestamp = ?): bool	Configura las funciones de almacenamiento de sesiones
+session_set_save_handler(callable $open, callable $close, callable $read, callable $write, callable $destroy, callable $gc, ?callable $create_sid = null, ?callable $validate_sid = null, ?callable $update_timestamp = null): bool	Configura las funciones de almacenamiento de sesiones
 session_set_save_handler(object $sessionhandler, bool $register_shutdown = true): bool	Configura las funciones de almacenamiento de sesiones
 session_start(array $options = []): bool	Inicia una nueva sesión o reanuda una sesión existente
 session_status(): int	Determina el estado de la sesión actual
@@ -3215,6 +3262,7 @@ session_write_close(): bool	Escribe los datos de sesión y cierra la sesión
 >gc(int $max_lifetime): int|false	(SessionHandler) Limpia las sesiones antiguas
 >open(string $path, string $name): bool	(SessionHandler) Inicializar una sesión
 >read(string $id): string|false	(SessionHandler) Leer información de la sesión
+>validateId(string $id): bool	(SessionHandler) Validate a session ID
 >write(string $id, string $data): bool	(SessionHandler) Escribir información de sesión
 >close(): bool	(SessionHandlerInterface) Cerrar la sesión
 >destroy(string $id): bool	(SessionHandlerInterface) Destruir una sesión
@@ -3287,10 +3335,12 @@ SQLite3(string $filename, int $flags = SQLITE3_OPEN_READWRITE | SQLITE3_OPEN_CRE
 >createCollation(string $name, callable $callback): bool	(SQLite3) Registra una función PHP para utilizarla como función de clasificación SQL
 >createFunction(string $name, callable $callback, int $argCount = -1, int $flags = ?): bool	(SQLite3) Registra una función PHP para su uso como función escalar SQL
 >enableExceptions(bool $enable = false): bool	(SQLite3) Activa el lanzamiento de excepciones
+>enableExtendedResultCodes(bool $enable = true): bool	(SQLite3) Enables or disables the use of extended result codes
 SQLite3::escapeString(string $string): string	Devuelve una cadena limpiada
 >exec(string $query): bool	(SQLite3) Ejecuta una consulta en una base de datos
 >lastErrorCode(): int	(SQLite3) Devuelve el código de error de la última consulta SQL que ha fallado
 >lastErrorMsg(): string	(SQLite3) Devuelve el mensaje de error, en inglés, de la última consulta que ha fallado
+>lastExtendedErrorCode(): int	(SQLite3) Returns the numeric extended result code of the most recent failed SQLite request
 >lastInsertRowID(): int	(SQLite3) Devuelve el identificador de la fila correspondiente a la última consulta de tipo INSERT
 >loadExtension(string $name): bool	(SQLite3) Intenta cargar una extensión de la biblioteca SQLite
 >open(string $filename, int $flags = SQLITE3_OPEN_READWRITE | SQLITE3_OPEN_CREATE, string $encryptionKey = ""): void	(SQLite3) Abre una base de datos SQLite
@@ -3309,14 +3359,17 @@ SQLite3Result()	(new) Construye un SQLite3Result
 >reset(): bool	(SQLite3Result) Reposiciona el puntero en la primera línea del conjunto de resultados
 >bindParam(string|int $param, mixed &$var, int $type = SQLITE3_TEXT): bool	(SQLite3Stmt) Asocia un parámetro a una variable de declaración
 >bindValue(string|int $param, mixed $value, int $type = SQLITE3_TEXT): bool	(SQLite3Stmt) Asocia el valor de un parámetro a una variable de declaración
+>busy(): bool	(SQLite3Stmt) Indica si el comando se ha ejecutado pero aún no ha terminado
 >clear(): bool	(SQLite3Stmt) Elimina todos los parámetros actualmente vinculados
 >close(): true	(SQLite3Stmt) Cierra una consulta preparada
 SQLite3Stmt(SQLite3 $sqlite3, string $query)	(new) Construye un objeto SQLite3Stmt
 >execute(): SQLite3Result|false	(SQLite3Stmt) Ejecuta una consulta preparada
+>explain(): int	(SQLite3Stmt) Devuelve el modo explain del comando
 >getSQL(bool $expand = false): string|false	(SQLite3Stmt) Recupera el SQL de una declaración
 >paramCount(): int	(SQLite3Stmt) Devuelve el número de argumentos de una consulta preparada
 >readOnly(): bool	(SQLite3Stmt) Determina si una declaración es de solo lectura
 >reset(): bool	(SQLite3Stmt) Reinicia una consulta preparada
+>setExplain(int $mode): bool	(SQLite3Stmt) Modifica el modo explain del comando
 SQLite3Exception()	(new) Representa una excepción específica de SQLite3
 token_get_all(string $code, int $flags = ?): array	Divide la fuente dada en tokens PHP
 token_name(int $id): string	Obtiene el nombre simbólico de un token PHP dado
@@ -3334,13 +3387,13 @@ gzdecode(string $data, int $max_length = ?): string|false	Decodifica una cadena 
 gzdeflate(string $data, int $level = -1, int $encoding = ZLIB_ENCODING_RAW): string|false	Comprime una cadena
 gzencode(string $data, int $level = -1, int $encoding = ZLIB_ENCODING_GZIP): string|false	Crea una cadena comprimida con gzip
 gzeof(resource $stream): bool	Prueba de apuntador para EOF de archivo gz
-gzfile(string $filename, bool $use_include_path = false): array|false	Lee un archivo gz completo en una matriz
+gzfile(string $filename, bool $use_include_path = false): array|false	Lee un archivo gz completo en un array
 gzgetc(resource $stream): string|false	Obtiene el caracter donde está el apuntador al archivo gz
 gzgets(resource $stream, ?int $length = null): string|false	Obtiene la línea del apuntador al archivo
 gzgetss(resource $zp, int $length, string $allowable_tags = ?): string	Obtiene la línea del apuntador al archivo gz y retira las etiquetas HTML
 gzinflate(string $data, int $max_length = ?): string|false	Descomprime una cadena comprimida
 gzopen(string $filename, string $mode, bool $use_include_path = false): resource|false	Abre un archivo gz
-gzpassthru(resource $stream): int	Muestra todos los datos restantes a partir del apuntador al achivo gz
+gzpassthru(resource $stream): int	Muestra todos los datos restantes a partir del apuntador al archivo gz
 gzputs()	Alias of gzwrite
 gzread(resource $stream, int $length): string|false	Lectura de archivo gz segura a nivel binario
 gzrewind(resource $stream): bool	Reinicia la posición del apuntador a un archivo gz
@@ -3376,9 +3429,9 @@ curl_file_create(string $filename, ?string $mime_type = null, ?string $posted_fi
 >setMimeType(string $mime_type): void	(CURLFile) Define el tipo MIME
 >setPostFilename(string $posted_filename): void	(CURLFile) Define el nombre del fichero para POST
 CURLStringFile(string $data, string $postname, string $mime = "application/octet-stream")	(new) Crea un objeto CURLStringFile
-curl_close(CurlHandle $handle): void	Cierra una sesión CURL
+curl_close(CurlHandle $handle): void	Cierra una sesión cURL
 curl_copy_handle(CurlHandle $handle): CurlHandle|false	Copia un recurso cURL con todas sus preferencias
-curl_errno(CurlHandle $handle): int	Devuelve el último mensaje de error cURL
+curl_errno(CurlHandle $handle): int	Devuelve el número del último error cURL
 curl_error(CurlHandle $handle): string	Devuelve un string que contiene el último mensaje de error cURL
 curl_escape(CurlHandle $handle, string $string): string|false	Codificar la cadena proporcionada para URL
 curl_exec(CurlHandle $handle): string|bool	Ejecuta una sesión cURL
@@ -3387,7 +3440,8 @@ curl_init(?string $url = null): CurlHandle|false	Inicializa una sesión cURL
 curl_multi_add_handle(CurlMultiHandle $multi_handle, CurlHandle $handle): int	Añade un recurso cURL a un cURL múltiple
 curl_multi_close(CurlMultiHandle $multi_handle): void	Eliminar todos los gestores cURL de un gestor múltiple
 curl_multi_errno(CurlMultiHandle $multi_handle): int	Devuelve el último número de error múltiple cURL
-curl_multi_exec(CurlMultiHandle $multi_handle, int &$still_running): int	Ejecuta las subpeticiones de la sesión cURL
+curl_multi_exec(CurlMultiHandle $multi_handle, int &$still_running): int	Procesa cada uno de los gestores de la pila
+curl_multi_get_handles(CurlMultiHandle $multi_handle): array	Devuelve un array de objetos CurlHandle actualmente asociados a un CurlMultiHandle
 curl_multi_getcontent(CurlHandle $handle): ?string	Devuelve el contenido obtenido con la opción CURLOPT_RETURNTRANSFER
 curl_multi_info_read(CurlMultiHandle $multi_handle, int &$queued_messages = null): array|false	Lee las informaciones sobre las transferencias actuales
 curl_multi_init(): CurlMultiHandle	Devuelve un nuevo cURL múltiple
@@ -3413,7 +3467,7 @@ CURLFile()	(new) Esta clase o CURLStringFile debe ser utilizada para transferir 
 CurlHandle()	(new) Una clase completamente opaca que reemplaza los recursos de tipo curl a partir de PHP 8
 CurlMultiHandle()	(new) Una clase completamente opaca que reemplaza los recursos de tipo curl_multi a partir de PHP 8
 CurlShareHandle()	(new) Una clase completamente opaca que reemplaza los recursos de tipo curl_share a partir de PHP 8
-CurlSharePersistentHandle()	(new) Representa un gestor cURL "share" persistente
+CurlSharePersistentHandle()	(new) Representa un gestor cURL "share" persistente, creado por curl_share_init_persistent
 >isId(): bool	(Dom\Attr) 
 >rename(?string $namespaceURI, string $qualifiedName): void	(Dom\Attr) Cambia el nombre calificado o el espacio de nombres de un atributo
 >after(Dom\Node|string ...$nodes): void	(Dom\CharacterData) 
@@ -3429,6 +3483,8 @@ CurlSharePersistentHandle()	(new) Representa un gestor cURL "share" persistente
 >before(Dom\Node|string ...$nodes): void	(Dom\ChildNode) 
 >remove(): void	(Dom\ChildNode) 
 >replaceWith(Dom\Node|string ...$nodes): void	(Dom\ChildNode) 
+>getElementsByClassName(string $classNames): Dom\HTMLCollection	(Dom\Element) Devuelve una colección de los elementos descendientes que tienen las clases dadas
+>insertAdjacentHTML(Dom\AdjacentPosition $where, string $string): void	(Dom\Element) Analiza un string como HTML o XML e inserta el resultado en una posición dada
 Dom\HTMLDocument::createEmpty(string $encoding = "UTF-8"): Dom\HTMLDocument	Crear un documento HTML vacío
 Dom\HTMLDocument::createFromFile(string $path, int $options = ?, ?string $overrideEncoding = null): Dom\HTMLDocument	Analiza un documento HTML a partir de un fichero
 Dom\HTMLDocument::createFromString(string $source, int $options = ?, ?string $overrideEncoding = null): Dom\HTMLDocument	Analiza un documento HTML a partir de un string
@@ -3597,7 +3653,7 @@ DOMCharacterData()	(new) Representa un nodo que contiene datos
 DOMChildNode()	(new) 
 DOMDocumentType()	(new) Cada DOMDocument tiene un atributo doctype cuyo valor es o bien null, o bien un objeto DOMDocumentType
 DOMEntity()	(new) Esta interfaz representa una entidad conocida, analizada o no, en un documento XML
-DOMException()	(new) Ver también 
+DOMException()	(new) Las operaciones DOM lanzan excepciones en circunstancias particulares, es decir, cuando no es posible ejecutar una operación por razones lógicas
 DOMNamedNodeMap()	(new) 
 DOMNameSpaceNode()	(new) 
 DOMNode()	(new) 
@@ -3612,7 +3668,7 @@ Dom\Comment()	(new) Esta es la versión moderna y conforme a las especificacione
 Dom\Document()	(new) Esta es la versión moderna y conforme a las especificaciones de DOMDocument
 Dom\DocumentFragment()	(new) Representa un fragmento de documento, que puede ser utilizado como un contenedor para otros nodos
 Dom\DocumentType()	(new) Cada Dom\Document tiene un atributo doctype cuyo valor es null o un objeto Dom\DocumentType
-Dom\DtdNamedNodeMap()	(new) Representa un mapa de nodos nombrados para las entidades y los nodos de DTD
+Dom\DtdNamedNodeMap()	(new) Representa un mapa de nodos nombrados para las entidades y los nodos de notación del DTD
 Dom\Element()	(new) Representa un elemento
 Dom\Entity()	(new) Esta es la versión moderna y conforme a las especificaciones de DOMEntity
 Dom\EntityReference()	(new) Esta es la versión moderna y conforme a las especificaciones de DOMEntityReference
@@ -3652,6 +3708,8 @@ enchant_dict_get_error(EnchantDictionary $dictionary): string|false	Devuelve el 
 enchant_dict_is_added(EnchantDictionary $dictionary, string $word): bool	Si la palabra existe o no en esta sesión de ortografía
 enchant_dict_is_in_session()	Alias of enchant_dict_is_added
 enchant_dict_quick_check(EnchantDictionary $dictionary, string $word, array &$suggestions = null): bool	Verifica si la palabra está correctamente escrita y proporciona sugerencias
+enchant_dict_remove_from_session(EnchantDictionary $dictionary, string $word): void	Elimina una palabra del diccionario de la sesión
+enchant_dict_remove(EnchantDictionary $dictionary, string $word): void	Añade una palabra a la lista de exclusión y la elimina del diccionario personal
 enchant_dict_store_replacement(EnchantDictionary $dictionary, string $misspelled, string $correct): void	Añade una ortografía para una palabra
 enchant_dict_suggest(EnchantDictionary $dictionary, string $word): array	Sugerir ortografías para una palabra
 EnchantBroker()	(new) Una clase totalmente opaca que reemplaza los recursos enchant_broker a partir de PHP 8
@@ -3686,12 +3744,12 @@ gmp_hamdist(GMP|int|string $num1, GMP|int|string $num2): int	Distancia Hamming
 gmp_import(string $data, int $word_size = 1, int $flags = GMP_MSW_FIRST | GMP_NATIVE_ENDIAN): GMP	Importación desde una cadena binaria
 gmp_init(int|string $num, int $base = ?): GMP	Crea un número GMP
 gmp_intval(GMP|int|string $num): int	Convertir un número GMP a entero
-gmp_invert(GMP|int|string $num1, GMP|int|string $num2): GMP|false	Inverso del modulo
+gmp_invert(GMP|int|string $num1, GMP|int|string $num2): GMP|false	Inverso del módulo
 gmp_jacobi(GMP|int|string $num1, GMP|int|string $num2): int	Símbolo Jacobi
 gmp_kronecker(GMP|int|string $num1, GMP|int|string $num2): int	Símbolo Kronecker
 gmp_lcm(GMP|int|string $num1, GMP|int|string $num2): GMP	Calcula el Mínimo Común Múltiplo (MCM)
 gmp_legendre(GMP|int|string $num1, GMP|int|string $num2): int	Símbolo Legendre
-gmp_mod(GMP|int|string $num1, GMP|int|string $num2): GMP	Modulo de operación
+gmp_mod(GMP|int|string $num1, GMP|int|string $num2): GMP	Operación módulo
 gmp_mul(GMP|int|string $num1, GMP|int|string $num2): GMP	Multiplicación de números
 gmp_neg(GMP|int|string $num): GMP	Número negativo
 gmp_nextprime(GMP|int|string $num): GMP	Encuentra el siguiente número primo
@@ -3762,7 +3820,7 @@ ldap_list(LDAP\Connection|array $ldap, array|string $base, array|string $filter,
 ldap_mod_add_ext(LDAP\Connection $ldap, string $dn, array $entry, ?array $controls = null): LDAP\Result|false	Añade valores de atributo a los atributos actuales
 ldap_mod_add(LDAP\Connection $ldap, string $dn, array $entry, ?array $controls = null): bool	Añade un atributo a la entrada actual
 ldap_mod_del_ext(LDAP\Connection $ldap, string $dn, array $entry, ?array $controls = null): LDAP\Result|false	Elimina valores de atributo de los atributos actuales
-ldap_mod_del(LDAP\Connection $ldap, string $dn, array $entry, ?array $controls = null): bool	Elimina un atributo de la entrada actual
+ldap_mod_del(LDAP\Connection $ldap, string $dn, array $entry, ?array $controls = null): bool	Elimina valores de los atributos actuales
 ldap_mod_replace_ext(LDAP\Connection $ldap, string $dn, array $entry, ?array $controls = null): LDAP\Result|false	Reemplaza los valores de atributo por otros nuevos
 ldap_mod_replace(LDAP\Connection $ldap, string $dn, array $entry, ?array $controls = null): bool	Remplaza un atributo en la entrada actual
 ldap_modify_batch(LDAP\Connection $ldap, string $dn, array $modifications_info, ?array $controls = null): bool	Agrupa modificaciones y las ejecuta en una entrada LDAP
@@ -3796,13 +3854,9 @@ libxml_set_external_entity_loader(?callable $resolver_function): true	Cambia el 
 libxml_set_streams_context(resource $context): void	Configura el contexto de flujos para la próxima operación libxml
 libxml_use_internal_errors(?bool $use_errors = null): bool	Se desactiva el reporte de errores de libxml y se almacenan para su lectura posterior
 LibXMLError()	(new) Contiene diversas informaciones sobre los errores emitidos por la biblioteca libxml
-mysqli_connect()	Alias of mysqli::__construct
->escape_string()	(mysqli) Alias of mysqli_real_escape_string
 mysqli_execute()	Alias of mysqli_stmt_execute
 mysqli_get_client_stats(): array	Devuelve las estadísticas del cliente por proceso
 mysqli_get_links_stats(): array	Devuelve información sobre los enlaces abiertos y almacenados en caché
-mysqli_report()	Alias of mysqli_driver->report_mode
->set_opt()	(mysqli) Alias of mysqli_options
 mysqli_affected_rows(mysqli $mysql): int|string	Devuelve el número de filas afectadas por la última operación MySQL
 >autocommit(bool $enable): bool	(mysqli) Activa o desactiva el modo auto-commit
 mysqli_autocommit(mysqli $mysql, bool $enable): bool	Activa o desactiva el modo auto-commit
@@ -3827,6 +3881,7 @@ mysqli_dump_debug_info(mysqli $mysql): bool	Escribe la información de depuraci�
 mysqli_errno(mysqli $mysql): int	Devuelve el último código de error producido
 mysqli_error_list(mysqli $mysql): array	Devuelve una lista de errores desde el último comando ejecutado
 mysqli_error(mysqli $mysql): string	Devuelve un string que describe el último error
+>escape_string()	(mysqli) Alias of mysqli_real_escape_string
 >execute_query(string $query, ?array $params = null): mysqli_result|bool	(mysqli) Prepara, vincula los parámetros y ejecuta una sentencia SQL
 mysqli_execute_query(mysqli $mysql, string $query, ?array $params = null): mysqli_result|bool	Prepara, vincula los parámetros y ejecuta una sentencia SQL
 mysqli_field_count(mysqli $mysql): int	Devuelve el número de columnas para la última consulta
@@ -3866,6 +3921,8 @@ mysqli_poll(?array &$read, ?array &$error, array &$reject, int $seconds, int $mi
 mysqli_prepare(mysqli $mysql, string $query): mysqli_stmt|false	Prepara una consulta SQL para su ejecución
 >query(string $query, int $result_mode = MYSQLI_STORE_RESULT): mysqli_result|bool	(mysqli) Ejecuta una consulta en la base de datos
 mysqli_query(mysqli $mysql, string $query, int $result_mode = MYSQLI_STORE_RESULT): mysqli_result|bool	Ejecuta una consulta en la base de datos
+>quote_string(string $string): string	(mysqli) Entrecomilla y escapa un string para su uso en una sentencia SQL
+mysqli_quote_string(mysqli $mysql, string $string): string	Entrecomilla y escapa un string para su uso en una sentencia SQL
 >real_connect(?string $hostname = null, ?string $username = null, ?string $password = null, ?string $database = null, ?int $port = null, ?string $socket = null, int $flags = ?): bool	(mysqli) Establece una conexión con un servidor MySQL
 mysqli_real_connect(mysqli $mysql, ?string $hostname = null, ?string $username = null, ?string $password = null, ?string $database = null, ?int $port = null, ?string $socket = null, int $flags = ?): bool	Establece una conexión con un servidor MySQL
 >real_escape_string(string $string): string	(mysqli) Protege los caracteres especiales de un string para su uso en una consulta SQL, teniendo en cuenta el juego de caracteres actual de la conexión
@@ -3886,6 +3943,7 @@ mysqli_savepoint(mysqli $mysql, string $name): bool	Establece un punto de guarda
 mysqli_select_db(mysqli $mysql, string $database): bool	Selecciona una base de datos por defecto para las consultas
 >set_charset(string $charset): bool	(mysqli) Define el juego de caracteres del cliente
 mysqli_set_charset(mysqli $mysql, string $charset): bool	Define el juego de caracteres del cliente
+>set_opt()	(mysqli) Alias of mysqli_options
 mysqli_sqlstate(mysqli $mysql): string	Devuelve el error SQLSTATE de la última operación MySQL
 >ssl_set(?string $key, ?string $certificate, ?string $ca_certificate, ?string $ca_path, ?string $cipher_algos): true	(mysqli) Utilizada para establecer una conexión segura con SSL
 mysqli_ssl_set(mysqli $mysql, ?string $key, ?string $certificate, ?string $ca_certificate, ?string $ca_path, ?string $cipher_algos): true	Utilizada para establecer una conexión segura con SSL
@@ -3967,7 +4025,7 @@ mysqli_stmt_free_result(mysqli_stmt $statement): void	Libera el resultado MySQL 
 mysqli_stmt_get_result(mysqli_stmt $statement): mysqli_result|false	Obtiene un conjunto de resultados desde una consulta preparada como un objeto mysqli_result
 >get_warnings(): mysqli_warning|false	(mysqli_stmt) Obtiene el resultado de SHOW WARNINGS
 mysqli_stmt_get_warnings(mysqli_stmt $statement): mysqli_warning|false	Obtiene el resultado de SHOW WARNINGS
-mysqli_stmt_insert_id(mysqli_stmt $statement): int|string	Obtiene el ID generado por la última consulta INSERT
+mysqli_stmt_insert_id(mysqli_stmt $statement): int|string	Devuelve el valor generado para una columna AUTO_INCREMENT por la última consulta ejecutada
 >more_results(): bool	(mysqli_stmt) Comprueba si hay más resultados desde una consulta múltiple
 mysqli_stmt_more_results(mysqli_stmt $statement): bool	Comprueba si hay más resultados desde una consulta múltiple
 >next_result(): bool	(mysqli_stmt) Lee el resultado siguiente desde una consulta múltiple
@@ -4009,7 +4067,7 @@ openssl_dh_compute_key(string $public_key, OpenSSLAsymmetricKey $private_key): s
 openssl_digest(string $data, string $digest_algo, bool $binary = false): string|false	Calcula un digest
 openssl_encrypt(string $data, string $cipher_algo, string $passphrase, int $options = ?, string $iv = "", string &$tag = null, string $aad = "", int $tag_length = 16): string|false	Cifra los datos
 openssl_error_string(): string|false	Retorna el mensaje de error OpenSSL
-openssl_free_key(OpenSSLAsymmetricKey $key): void	Libera los recursos
+openssl_free_key(OpenSSLAsymmetricKey $key): void	Libera el recurso de clave
 openssl_get_cert_locations(): array	Obtener las ubicaciones de certificados disponibles
 openssl_get_cipher_methods(bool $aliases = false): array	Obtiene la lista de métodos de cifrado disponibles
 openssl_get_curve_names(): array|false	Obtiene la lista de nombres de curvas disponibles para ECC
@@ -4092,6 +4150,7 @@ Pdo\Pgsql()	(new) Este controlador admite un analizador de consultas SQL dedicad
 >createFunction(string $function_name, callable $callback, int $num_args = -1, int $flags = ?): bool	(Pdo\Sqlite) Registra una función de usuario para su uso en las sentencias SQL
 >loadExtension(string $name): void	(Pdo\Sqlite) Descripción
 >openBlob(string $table, string $column, int $rowid, ?string $dbname = "main", int $flags = Pdo\Sqlite::OPEN_READONLY): resource|false	(Pdo\Sqlite) Descripción
+>setAuthorizer(?callable $callback): void	(Pdo\Sqlite) Configura una retrollamada para usarla como autorizador y limitar lo que puede hacer una sentencia
 >sqliteCreateAggregate(string $name, callable $step, callable $finalize, int $numArgs = -1): bool	(PDO) Alias Pdo\Sqlite::createAggregate
 >sqliteCreateCollation(string $name, callable $callback): bool	(PDO) Alias Pdo\Sqlite::createCollation
 >sqliteCreateFunction(string $function_name, callable $callback, int $num_args = -1, int $flags = ?): bool	(PDO) Alias Pdo\Sqlite::createFunction
@@ -4100,6 +4159,7 @@ pg_affected_rows(PgSql\Result $result): int	Devuelve el número de filas afectad
 pg_cancel_query(PgSql\Connection $connection): bool	Cancela una consulta asíncrona
 pg_change_password(PgSql\Connection $connection, string $user, string $password): bool	Cambia la contraseña de un usuario de PostgreSQL
 pg_client_encoding(?PgSql\Connection $connection = null): string	Lee la codificación del cliente
+pg_close_stmt(PgSql\Connection $connection, string $statement_name): PgSql\Result|false	Closes a prepared statement
 pg_close(?PgSql\Connection $connection = null): true	Finaliza una conexión PostgreSQL
 pg_connect_poll(PgSql\Connection $connection): int	Prueba el estado de un intento de conexión asíncrona a PostgreSQL en curso
 pg_connect(string $connection_string, int $flags = ?): PgSql\Connection|false	Establece una conexión PostgreSQL
@@ -4123,15 +4183,15 @@ pg_fetch_all(PgSql\Result $result, int $mode = PGSQL_ASSOC): array	Lee todas las
 pg_fetch_array(PgSql\Result $result, ?int $row = null, int $mode = PGSQL_BOTH): array|false	Lee una línea de resultado PostgreSQL en un array
 pg_fetch_assoc(PgSql\Result $result, ?int $row = null): array|false	Lee una fila de resultado PostgreSQL como un array asociativo
 pg_fetch_object(PgSql\Result $result, ?int $row = null, string $class = "stdClass", array $constructor_args = []): object|false	Lee una fila de resultado PostgreSQL en un objeto
-pg_fetch_result(PgSql\Result $result, string|false|null $row, mixed $field): string|false|null	Devuelve los valores de un resultado
-pg_fetch_result(PgSql\Result $result, mixed $field): string|false|null	Devuelve los valores de un resultado
+pg_fetch_result(PgSql\Result $result, string|int|null $row, string|int $field): string|false|null	Devuelve los valores de un resultado
+pg_fetch_result(PgSql\Result $result, string|int $field): string|false|null	Devuelve los valores de un resultado
 pg_fetch_row(PgSql\Result $result, ?int $row = null, int $mode = PGSQL_NUM): array|false	Lee una fila en un array
-pg_field_is_null(PgSql\Result $result, string|false|null $row, mixed $field): int	Comprueba si un campo PostgreSQL es null
-pg_field_is_null(PgSql\Result $result, mixed $field): int	Comprueba si un campo PostgreSQL es null
+pg_field_is_null(PgSql\Result $result, string|int|null $row, string|int $field): int|false	Comprueba si un campo PostgreSQL es null
+pg_field_is_null(PgSql\Result $result, string|int $field): int|false	Comprueba si un campo PostgreSQL es null
 pg_field_name(PgSql\Result $result, int $field): string	Devuelve el nombre de un campo PostgreSQL
 pg_field_num(PgSql\Result $result, string $field): int	Devuelve el número de una columna
-pg_field_prtlen(PgSql\Result $result, string|false|null $row, mixed $field_name_or_number): int	Devuelve el tamaño de impresión
-pg_field_prtlen(PgSql\Result $result, mixed $field_name_or_number): int	Devuelve el tamaño de impresión
+pg_field_prtlen(PgSql\Result $result, string|int|null $row, string|int $field): int|false	Devuelve el tamaño de impresión
+pg_field_prtlen(PgSql\Result $result, string|int $field): int|false	Devuelve el tamaño de impresión
 pg_field_size(PgSql\Result $result, int $field): int	Devuelve el tamaño interno de almacenamiento de un campo dado
 pg_field_table(PgSql\Result $result, int $field, bool $oid_only = false): string|int|false	Devuelve el nombre o el oid de una tabla
 pg_field_type_oid(PgSql\Result $result, int $field): string|int	Devuelve el ID de tipo (OID) para el número de campo correspondiente
@@ -4148,8 +4208,8 @@ pg_last_error(?PgSql\Connection $connection = null): string	Lee el último mensa
 pg_last_notice(PgSql\Connection $connection, int $mode = PGSQL_NOTICE_LAST): array|string|bool	Devuelve la última nota del servidor PostgreSQL
 pg_last_oid(PgSql\Result $result): string|int|false	Devuelve el identificador de la última línea
 pg_lo_close(PgSql\Lob $lob): bool	Cierra un objeto grande de PostgreSQL
-pg_lo_create(PgSql\Connection $connection = ?, mixed $object_id = ?): int	Crea un objeto de gran tamaño de PostgreSQL
-pg_lo_create(mixed $object_id): int	Crea un objeto de gran tamaño de PostgreSQL
+pg_lo_create(PgSql\Connection $connection = ?, string|int $oid = ?): string|int|false	Crea un objeto de gran tamaño de PostgreSQL
+pg_lo_create(string|int $oid): string|int|false	Crea un objeto de gran tamaño de PostgreSQL
 pg_lo_export(PgSql\Connection $connection = ?, int $oid, string $filename): bool	Exporta un objeto grande a un fichero
 pg_lo_import(PgSql\Connection $connection = ?, string $filename, int|string $oid = ?): int|string|false	Importa un objeto grande desde un fichero
 pg_lo_open(PgSql\Connection $connection, int $oid, string $mode): PgSql\Lob|false	Abre un objeto de gran tamaño de PostgreSQL
@@ -4240,11 +4300,15 @@ SimpleXMLElement(string $data, int $options = ?, bool $dataIsURL = false, string
 SimpleXMLIterator()	(new) El clase SimpleXMLIterator proporciona una iteración recursiva sobre todos los nodos de un objeto SimpleXMLElement
 snmp_get_quick_print(): bool	Lee el valor actual de la opción quick_print de la biblioteca NET-SNMP
 snmp_get_valueretrieval(): int	Devuelve el método con el cual los valores SNMP serán devueltos
+snmp_init_mib(?string $mibdirs): void	Reinicia el árbol MIB
 snmp_read_mib(string $filename): bool	Lee y analiza un fichero MIB en el árbol activo MIB
 snmp_set_enum_print(bool $enable): true	Devuelve todos los valores que son enumeraciones con su valor de enumeración en lugar del entero
+snmp_set_mib_option(Snmp\Mib $option, bool $enable): void	Define una opción de análisis de los ficheros MIB
 snmp_set_oid_numeric_print()	Alias of snmp_set_oid_output_format
-snmp_set_oid_output_format(int $format): true	Define el formato de salida OID
+snmp_set_oid_output_format(Snmp\OidOutput|int $format): true	Define el formato de salida OID
+snmp_set_output_option(Snmp\Output $option, bool $enable): void	Define una opción de formato de los valores devueltos
 snmp_set_quick_print(bool $enable): true	Escribe el valor actual de la opción $enable de la biblioteca NET-SNMP
+snmp_set_string_output_format(Snmp\StringOutput $format): void	Define el formato de salida de los valores de tipo string
 snmp_set_valueretrieval(int $method): true	Especifica el método con el cual los valores SNMP serán devueltos
 snmp2_get(string $hostname, string $community, array|string $object_id, int $timeout = -1, int $retries = -1): mixed	Recupera un objeto SNMP
 snmp2_getnext(string $hostname, string $community, array|string $object_id, int $timeout = -1, int $retries = -1): mixed	Recupera el objeto SNMP que sigue inmediatamente al identificador del objeto proporcionado
@@ -4269,7 +4333,9 @@ SNMP(int $version, string $hostname, string $community, int $timeout = -1, int $
 >getError(): string	(SNMP) Obtiene el último mensaje de error
 >getnext(array|string $objectId): mixed	(SNMP) Recupera un objeto SNMP que sigue al identificador de objeto proporcionado
 >set(array|string $objectId, array|string $type, array|string $value): bool	(SNMP) Define el valor de un objeto SNMP
+>setOidOutputFormat(Snmp\OidOutput $format): bool	(SNMP) Define el formato de salida de los OID de la sesión
 >setSecurity(string $securityLevel, string $authProtocol = "", string $authPassphrase = "", string $privacyProtocol = "", string $privacyPassphrase = "", string $contextName = "", string $contextEngineId = ""): bool	(SNMP) Configura los parámetros de seguridad de las sesiones SNMPv3
+>setStringOutputFormat(Snmp\StringOutput $format): bool	(SNMP) Define el formato de salida de los valores de tipo string de la sesión
 >walk(array|string $objectId, bool $suffixAsKey = false, int $maxRepetitions = -1, int $nonRepeaters = -1): array|false	(SNMP) Recupera el sub-objeto de un objeto SNMP
 SNMPException()	(new) Representa un error lanzado por SNMP
 is_soap_fault(mixed $object): bool	Verifica si SOAP devuelve un error
@@ -4362,6 +4428,18 @@ sodium_crypto_generichash_update(string &$state, string $message): true	Añade u
 sodium_crypto_generichash(string $message, string $key = "", int $length = SODIUM_CRYPTO_GENERICHASH_BYTES): string	Devuelve un hash del mensaje
 sodium_crypto_kdf_derive_from_key(int $subkey_length, int $subkey_id, string $context, string $key): string	Deriva una subclave
 sodium_crypto_kdf_keygen(): string	Genera una clave raíz aleatoria para la interfaz KDF
+sodium_crypto_kem_dec(string $ciphertext, string $secret_key): string	Decapsulate a shared secret with X-Wing
+sodium_crypto_kem_enc(string $public_key): array	Generate and encapsulate a shared secret with X-Wing
+sodium_crypto_kem_keypair(): string	Randomly generate an X-Wing key pair
+sodium_crypto_kem_mlkem768_dec(string $ciphertext, string $secret_key): string	Decapsulate a shared secret with ML-KEM768
+sodium_crypto_kem_mlkem768_enc(string $public_key): array	Generate and encapsulate a shared secret with ML-KEM768
+sodium_crypto_kem_mlkem768_keypair(): string	Randomly generate an ML-KEM768 key pair
+sodium_crypto_kem_mlkem768_publickey(string $key_pair): string	Extract the public key from an ML-KEM768 key pair
+sodium_crypto_kem_mlkem768_secretkey(string $key_pair): string	Extract the secret key from an ML-KEM768 key pair
+sodium_crypto_kem_mlkem768_seed_keypair(string $seed): string	Deterministically derive an ML-KEM768 key pair from a seed
+sodium_crypto_kem_publickey(string $key_pair): string	Extract the public key from an X-Wing key pair
+sodium_crypto_kem_secretkey(string $key_pair): string	Extract the secret key from an X-Wing key pair
+sodium_crypto_kem_seed_keypair(string $seed): string	Deterministically derive an X-Wing key pair from a seed
 sodium_crypto_kx_client_session_keys(string $client_key_pair, string $server_key): array	Calcula las claves de sesión del lado del cliente.
 sodium_crypto_kx_keypair(): string	Crear una nueva pareja de claves sodium
 sodium_crypto_kx_publickey(string $key_pair): string	Extrae la clave pública de un par de claves crypto_kx
@@ -4420,7 +4498,7 @@ ob_tidyhandler(string $input, int $mode = ?): string	Función callback de ob_sta
 tidy_access_count(tidy $tidy): int	Devuelve el número de alertas de accesibilidad Tidy encontradas en un documento dado
 tidy_config_count(tidy $tidy): int	Devuelve el número de errores de configuración Tidy encontrados en un documento dado
 tidy_error_count(tidy $tidy): int	Devuelve el número de errores Tidy encontrados en un documento dado
-tidy_get_output(tidy $tidy): string	Devuelve una cadena que contiene las etiquetas analizadas por Tidy
+tidy_get_output(tidy $tidy): string	Devuelve un string que contiene las etiquetas analizadas por Tidy
 tidy_warning_count(tidy $tidy): int	Devuelve el número de alertas encontradas en un documento dado
 >body(): ?tidyNode	(tidy) Devuelve un objeto tidyNode empezando con la etiqueta <body>
 tidy_get_body(tidy $tidy): ?tidyNode	Devuelve un objeto tidyNode empezando con la etiqueta <body>
@@ -4452,8 +4530,8 @@ tidy_is_xhtml(tidy $tidy): bool	Indica si el documento es XHTML
 tidy_is_xml(tidy $tidy): bool	Indica si el documento es XML (no HTML/XHTML)
 >parseFile(string $filename, array|string|null $config = null, ?string $encoding = null, bool $useIncludePath = false): bool	(tidy) Analiza las etiquetas de un fichero o de una URI
 tidy_parse_file(string $filename, array|string|null $config = null, ?string $encoding = null, bool $useIncludePath = false): tidy|false	Analiza las etiquetas de un fichero o de una URI
->parseString(string $string, array|string|null $config = null, ?string $encoding = null): bool	(tidy) Analiza un documento HTML contenido en una string
-tidy_parse_string(string $string, array|string|null $config = null, ?string $encoding = null): tidy|false	Analiza un documento HTML contenido en una string
+>parseString(string $string, array|string|null $config = null, ?string $encoding = null): bool	(tidy) Analiza un documento contenido en una string
+tidy_parse_string(string $string, array|string|null $config = null, ?string $encoding = null): tidy|false	Analiza un documento contenido en una string
 tidy::repairFile(string $filename, array|string|null $config = null, ?string $encoding = null, bool $useIncludePath = false): string|false	Repara un archivo y lo devuelve como una cadena
 tidy_repair_file(string $filename, array|string|null $config = null, ?string $encoding = null, bool $useIncludePath = false): string|false	Repara un archivo y lo devuelve como una cadena
 tidy::repairString(string $string, array|string|null $config = null, ?string $encoding = null): string|false	Repara una cadena HTML usando un archivo de configuración opcional
@@ -4540,7 +4618,7 @@ xml_set_element_handler(XMLParser $parser, callable|string|null $start_handler, 
 xml_set_end_namespace_decl_handler(XMLParser $parser, callable|string|null $handler): true	Configura el gestor XML de datos
 xml_set_external_entity_ref_handler(XMLParser $parser, callable|string|null $handler): true	Configura el gestor XML de referencias externas
 xml_set_notation_decl_handler(XMLParser $parser, callable|string|null $handler): true	Configura el gestor XML de notaciones
-xml_set_object(XMLParser $parser, object $object): true	Configura un objeto como analizador XML
+xml_set_object(XMLParser $parser, object $object): true	Utiliza el analizador XML dentro de un objeto
 xml_set_processing_instruction_handler(XMLParser $parser, callable|string|null $handler): true	Establece los gestores de instrucciones de procesamiento
 xml_set_start_namespace_decl_handler(XMLParser $parser, callable|string|null $handler): true	Configura el gestor de caracteres
 xml_set_unparsed_entity_decl_handler(XMLParser $parser, callable|string|null $handler): true	Establece los gestores de entidades no analizadas
@@ -4695,7 +4773,8 @@ zip_read(resource $zip): resource|false	Lee la siguiente entrada en un archivo Z
 >addGlob(string $pattern, int $flags = ?, array $options = []): array|false	(ZipArchive) Añadir ficheros de un directorio mediante un patrón glob
 >addPattern(string $pattern, string $path = ".", array $options = []): array|false	(ZipArchive) Añade ficheros de un directorio a partir de un patrón PCRE
 >clearError(): void	(ZipArchive) Borra el mensaje de error, los mensajes del sistema y/o zip
->close(): bool	(ZipArchive) Cierra el fichero activo (abierto o el nuevo creado)
+>close(): bool	(ZipArchive) Cierra el archivo activo (abierto o recién creado)
+>closeString(): string|false	(ZipArchive) Cierra el archivo activo y lo devuelve como un string
 >count(): int	(ZipArchive) Cuenta el número de archivos en el archivo
 >deleteIndex(int $index): bool	(ZipArchive) Elimina una entrada en el archivo usando su índice
 >deleteName(string $name): bool	(ZipArchive) Elimina una entrada en el archivo por su nombre
@@ -4717,6 +4796,7 @@ ZipArchive::isCompressionMethodSupported(int $method, bool $enc = true): bool	Ve
 ZipArchive::isEncryptionMethodSupported(int $method, bool $enc = true): bool	Verifica si un método de cifrado es soportado por libzip
 >locateName(string $name, int $flags = ?): int|false	(ZipArchive) Devuelve el índice de la entrada en el archivo
 >open(string $filename, int $flags = ?): bool|int	(ZipArchive) Abrir un fichero de archivo en formato ZIP
+>openString(string $data = "", int $flags = ?): bool|int	(ZipArchive) Abre un archivo ZIP contenido en un string
 >registerCancelCallback(callable $callback): bool	(ZipArchive) Registrar una llamada para permitir la cancelación durante el cierre del archivo
 >registerProgressCallback(float $rate, callable $callback): bool	(ZipArchive) Registra una llamada para proporcionar actualizaciones durante el cierre del archivo
 >renameIndex(int $index, string $new_name): bool	(ZipArchive) Renombra una entrada definida por su índice
@@ -5481,13 +5561,7 @@ FILEINFO_PRESERVE_ATIME
 FILEINFO_RAW
 FILEINFO_EXTENSION
 FILEINFO_APPLE
-INPUT_POST
-INPUT_GET
-INPUT_COOKIE
-INPUT_ENV
-INPUT_SERVER
-INPUT_SESSION
-INPUT_REQUEST
+FILTER_CALLBACK
 FILTER_FLAG_NONE
 FILTER_REQUIRE_SCALAR
 FILTER_REQUIRE_ARRAY
@@ -5502,6 +5576,29 @@ FILTER_FLAG_ENCODE_HIGH
 FILTER_FLAG_ENCODE_AMP
 FILTER_FLAG_NO_ENCODE_QUOTES
 FILTER_FLAG_EMPTY_STRING_NULL
+INPUT_POST
+INPUT_GET
+INPUT_COOKIE
+INPUT_ENV
+INPUT_SERVER
+INPUT_SESSION
+INPUT_REQUEST
+FILTER_UNSAFE_RAW
+FILTER_DEFAULT
+FILTER_SANITIZE_STRING
+FILTER_SANITIZE_STRIPPED
+FILTER_SANITIZE_ENCODED
+FILTER_SANITIZE_SPECIAL_CHARS
+FILTER_SANITIZE_FULL_SPECIAL_CHARS
+FILTER_SANITIZE_EMAIL
+FILTER_SANITIZE_URL
+FILTER_SANITIZE_NUMBER_INT
+FILTER_SANITIZE_NUMBER_FLOAT
+FILTER_FLAG_ALLOW_FRACTION
+FILTER_FLAG_ALLOW_THOUSAND
+FILTER_FLAG_ALLOW_SCIENTIFIC
+FILTER_SANITIZE_ADD_SLASHES
+FILTER_SANITIZE_MAGIC_QUOTES
 FILTER_VALIDATE_BOOL
 FILTER_VALIDATE_BOOLEAN
 FILTER_VALIDATE_INT
@@ -5526,23 +5623,6 @@ FILTER_FLAG_NO_RES_RANGE
 FILTER_FLAG_NO_PRIV_RANGE
 FILTER_FLAG_GLOBAL_RANGE
 FILTER_VALIDATE_MAC
-FILTER_UNSAFE_RAW
-FILTER_DEFAULT
-FILTER_SANITIZE_STRING
-FILTER_SANITIZE_STRIPPED
-FILTER_SANITIZE_ENCODED
-FILTER_SANITIZE_SPECIAL_CHARS
-FILTER_SANITIZE_FULL_SPECIAL_CHARS
-FILTER_SANITIZE_EMAIL
-FILTER_SANITIZE_URL
-FILTER_SANITIZE_NUMBER_INT
-FILTER_SANITIZE_NUMBER_FLOAT
-FILTER_FLAG_ALLOW_FRACTION
-FILTER_FLAG_ALLOW_THOUSAND
-FILTER_FLAG_ALLOW_SCIENTIFIC
-FILTER_SANITIZE_ADD_SLASHES
-FILTER_SANITIZE_MAGIC_QUOTES
-FILTER_CALLBACK
 FTP_ASCII
 FTP_AUTOSEEK
 FTP_AUTORESUME
@@ -5631,6 +5711,7 @@ IMAGETYPE_ICO
 IMAGETYPE_WEBP
 IMAGETYPE_AVIF
 IMAGETYPE_HEIF
+IMAGETYPE_SVG
 IMAGETYPE_UNKNOWN
 IMAGETYPE_COUNT
 PNG_NO_FILTER
@@ -5949,7 +6030,6 @@ SI_NOINFO
 SI_KERNEL
 SI_QUEUE
 SI_TIMER
-SI_MSGGQ
 SI_ASYNCIO
 SI_SIGIO
 SI_TKILL
@@ -6099,6 +6179,30 @@ PDO::PARAM_EVT_FETCH_PRE
 PDO::PARAM_EVT_FETCH_POST
 PDO::PARAM_EVT_NORMALIZE
 PDO::SQLITE_DETERMINISTIC
+PDO::SQLITE_ATTR_EXTENDED_RESULT_CODES
+PDO::SQLITE_ATTR_OPEN_FLAGS
+PDO::SQLITE_ATTR_READONLY_STATEMENT
+PDO::SQLITE_OPEN_READONLY
+PDO::SQLITE_OPEN_READWRITE
+PDO::SQLITE_OPEN_CREATE
+PDO::FETCH_DEFAULT
+PDO::FETCH_ASSOC
+PDO::FETCH_BOTH
+PDO::FETCH_NAMED
+PDO::FETCH_NUM
+PDO::FETCH_COLUMN
+PDO::FETCH_KEY_PAIR
+PDO::FETCH_FUNC
+PDO::FETCH_OBJ
+PDO::FETCH_CLASS
+PDO::FETCH_CLASSTYPE
+PDO::FETCH_PROPS_LATE
+PDO::FETCH_SERIALIZE
+PDO::FETCH_BOUND
+PDO::FETCH_INTO
+PDO::FETCH_LAZY
+PDO::FETCH_GROUP
+PDO::FETCH_UNIQUE
 Phar::NONE
 Phar::COMPRESSED
 Phar::GZ
@@ -6168,6 +6272,7 @@ POSIX_SC_NPROCESSORS_CONF
 POSIX_SC_NPROCESSORS_ONLN
 POSIX_SC_CHILD_MAX
 POSIX_SC_CLK_TCK
+POSIX_SC_OPEN_MAX
 MSG_IPC_NOWAIT
 MSG_EAGAIN
 MSG_ENOMSG
@@ -6461,6 +6566,24 @@ SO_EXCLBIND
 SO_NOSIGPIPE
 SO_LINGER_SEC
 SO_BINDTOIFINDEX
+SHUT_RD
+SHUT_WR
+SHUT_RDWR
+UDP_SEGMENT
+SO_BUSY_POLL
+IP_BINDANY
+TCP_FUNCTION_BLK
+TCP_FUNCTION_ALIAS
+TCP_REUSPORT_LB_NUMA
+TCP_REUSPORT_LB_NUMA_NODOM
+TCP_REUSPORT_LB_NUMA_CURDOM
+TCP_BBR_ALGORITHM
+IPPROTO_ICMP
+IPPROTO_ICMPV6
+ETH_P_IP
+ETH_P_IPV6
+ETH_P_LOOP
+ETH_P_ALL
 SQLITE3_ASSOC
 SQLITE3_NUM
 SQLITE3_BOTH
@@ -6897,6 +7020,7 @@ MYSQLI_READ_DEFAULT_FILE
 MYSQLI_OPT_CAN_HANDLE_EXPIRED_PASSWORDS
 MYSQLI_OPT_LOAD_DATA_LOCAL_DIR
 MYSQLI_OPT_CONNECT_TIMEOUT
+MYSQLI_OPT_COMPRESS
 MYSQLI_OPT_READ_TIMEOUT
 MYSQLI_OPT_LOCAL_INFILE
 MYSQLI_OPT_INT_AND_FLOAT_NATIVE
@@ -7075,6 +7199,13 @@ OPENSSL_CMS_NOATTR
 OPENSSL_CMS_DETACHED
 OPENSSL_CMS_NOSIGS
 OPENSSL_CMS_OLDMIMETYPE
+PDO::DBLIB_ATTR_CONNECTION_TIMEOUT
+PDO::DBLIB_ATTR_QUERY_TIMEOUT
+PDO::DBLIB_ATTR_STRINGIFY_UNIQUEIDENTIFIER
+PDO::DBLIB_ATTR_VERSION
+PDO::DBLIB_ATTR_TDS_VERSION
+PDO::DBLIB_ATTR_SKIP_EMPTY_ROWSETS
+PDO::DBLIB_ATTR_DATETIME_CONVERT
 PDO::FB_ATTR_DATE_FORMAT
 PDO::FB_ATTR_TIME_FORMAT
 PDO::FB_ATTR_TIMESTAMP_FORMAT
@@ -7338,6 +7469,18 @@ SODIUM_CRYPTO_KX_SESSIONKEYBYTES
 SODIUM_CRYPTO_KX_PUBLICKEYBYTES
 SODIUM_CRYPTO_KX_SECRETKEYBYTES
 SODIUM_CRYPTO_KX_KEYPAIRBYTES
+SODIUM_CRYPTO_KEM_PUBLICKEYBYTES
+SODIUM_CRYPTO_KEM_SECRETKEYBYTES
+SODIUM_CRYPTO_KEM_CIPHERTEXTBYTES
+SODIUM_CRYPTO_KEM_SHAREDSECRETBYTES
+SODIUM_CRYPTO_KEM_SEEDBYTES
+SODIUM_CRYPTO_KEM_KEYPAIRBYTES
+SODIUM_CRYPTO_KEM_MLKEM768_PUBLICKEYBYTES
+SODIUM_CRYPTO_KEM_MLKEM768_SECRETKEYBYTES
+SODIUM_CRYPTO_KEM_MLKEM768_CIPHERTEXTBYTES
+SODIUM_CRYPTO_KEM_MLKEM768_SHAREDSECRETBYTES
+SODIUM_CRYPTO_KEM_MLKEM768_SEEDBYTES
+SODIUM_CRYPTO_KEM_MLKEM768_KEYPAIRBYTES
 SODIUM_CRYPTO_GENERICHASH_BYTES
 SODIUM_CRYPTO_GENERICHASH_BYTES_MIN
 SODIUM_CRYPTO_GENERICHASH_BYTES_MAX
