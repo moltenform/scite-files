@@ -26,6 +26,7 @@ if ($isExtensions) {
 			$dirs["reference/" . basename($dir)] = $root;
 		}
 	}
+	ksort($dirs); // mix the extensions from both repositories
 } else {
 	$xml = simplexml($enRoot . "appendices/extensions.xml");
 	foreach ($xml->xpath("//section") as $section) {
@@ -111,7 +112,8 @@ foreach ($dirs as $key => $root) {
 			continue;
 		}
 		$purpose = $xml->refnamediv->refpurpose;
-		$synopses = $xml->refsect1->methodsynopsis ?: $xml->refsect1->constructorsynopsis;
+		$synopses = $xml->xpath("refsect1[1]/methodsynopsis | refsect1[1]/warning/methodsynopsis") // deprecated variants are in <warning>
+			?: $xml->refsect1->constructorsynopsis;
 		if ($synopses) {
 			$description = $translations[substr($filename, strlen($dir))] ?? text($purpose);
 			foreach ($synopses as $synopsis) {
@@ -151,8 +153,13 @@ echo "\n";
 
 fileConstants($enRoot . "appendices/tokens.xml");
 foreach ($dirs as $key => $root) {
-	foreach (glob("$root$key/constants.xml") as $filename) {
-		fileConstants($filename);
+	$filenames = array_merge(glob("$root$key/constants.xml"), glob("$root$key/constants.*.xml")); // e.g. constants.input.xml
+	$count = 0;
+	foreach ($filenames as $filename) {
+		$count += fileConstants($filename);
+	}
+	if ($filenames && !$count) {
+		echo "$filenames[0]:1:missing constants\n";
 	}
 }
 
@@ -206,7 +213,7 @@ function isStatic($synopsis) {
 function simplexml($filename) {
 	$file = file_get_contents($filename);
 	$file = str_replace('xml:id=', 'id=', $file);
-	$file = str_replace(' xmlns="http://docbook.org/ns/docbook"', '', $file);
+	$file = preg_replace('~\sxmlns="http://docbook.org/ns/docbook"~', '', $file);
 	$file = preg_replace('~&(?!(?:amp|lt|gt|quot|apos);)([-\w.]+);~', '\1', $file);
 	$return = @simplexml_load_string($file);
 	if (!$return) {
@@ -253,9 +260,7 @@ function fileConstants($filename) {
 	foreach ($xml->xpath("//row") as $row) {
 		$count += termConstant($row->entry);
 	}
-	if (!$count) {
-		echo "$filename:1:missing constants\n";
-	}
+	return $count;
 }
 
 function termConstant(SimpleXMLElement $node) {
