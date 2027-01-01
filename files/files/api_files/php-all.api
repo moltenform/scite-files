@@ -262,7 +262,7 @@ WeakReference::create(object $object): WeakReference	Create a new weak reference
 >get(): ?object	(WeakReference) Get a weakly referenced Object
 ArgumentCountError()	(new) ArgumentCountError is thrown when too few arguments are passed to a user-defined function or method
 ArithmeticError()	(new) ArithmeticError is thrown when an error occurs while performing mathematical operations
-ArrayAccess()	(new) Interface to provide accessing objects as arrays
+ArrayAccess()	(new) Interface to provide access to objects as arrays
 AssertionError()	(new) AssertionError is thrown when an assertion made via assert fails
 BackedEnum()	(new) The BackedEnum interface is automatically applied to backed enumerations by the engine
 ClosedGeneratorException()	(new) A ClosedGeneratorException is thrown when trying to retrieve a value from a closed Generator
@@ -283,8 +283,8 @@ Traversable()	(new) Abstract base interface that cannot be implemented alone
 TypeError()	(new) A TypeError may be thrown when: The value being set for a class property does not match the property's corresponding declared type
 UnhandledMatchError()	(new) An UnhandledMatchError is thrown when the subject passed to a match expression is not handled by any arm of the match expression
 UnitEnum()	(new) The UnitEnum interface is automatically applied to all enumerations by the engine
-ValueError()	(new) A ValueError is thrown when the type of an argument is correct but the value of it is incorrect
-WeakMap()	(new) A WeakMap is map (or dictionary) that accepts objects as keys
+ValueError()	(new) A ValueError is thrown when the type of an argument is correct but its value is incorrect
+WeakMap()	(new) WeakMap implements ArrayAccess, Traversable (via IteratorAggregate), and Countable, so in most cases it can be used in the same fashion as an associative array
 DelayedTargetValidation()	(new) This attribute delays target validation errors for internal attributes from compile time to when the attribute is instantiated via the Reflection API
 apache_child_terminate(): void	Terminate apache process after this request
 apache_get_modules(): array	Get a list of loaded Apache modules
@@ -375,7 +375,7 @@ array_udiff_assoc(array $array, array ...$arrays, callable $value_compare_func):
 array_udiff_uassoc(array $array, array ...$arrays, callable $value_compare_func, callable $key_compare_func): array	Computes the difference of arrays with additional index check, compares data and indexes by a callback function
 array_udiff(array $array, array ...$arrays, callable $value_compare_func): array	Computes the difference of arrays by using a callback function for data comparison
 array_uintersect_assoc(array $array, array ...$arrays, callable $value_compare_func): array	Computes the intersection of arrays with additional index check, compares data by a callback function
-array_uintersect_uassoc(array $array1, array ...$arrays, callable $value_compare_func, callable $key_compare_func): array	Computes the intersection of arrays with additional index check, compares data and indexes by separate callback functions
+array_uintersect_uassoc(array $array, array ...$arrays, callable $value_compare_func, callable $key_compare_func): array	Computes the intersection of arrays with additional index check, compares data and indexes by separate callback functions
 array_uintersect(array $array, array ...$arrays, callable $value_compare_func): array	Computes the intersection of arrays, compares data by a callback function
 array_unique(array $array, int $flags = SORT_STRING): array	Removes duplicate values from an array
 array_unshift(array &$array, mixed ...$values): int	Prepend one or more elements to the beginning of an array
@@ -749,7 +749,7 @@ curl_file_create(string $filename, ?string $mime_type = null, ?string $posted_fi
 >setPostFilename(string $posted_filename): void	(CURLFile) Set file name for POST
 CURLStringFile(string $data, string $postname, string $mime = "application/octet-stream")	(new) Create a CURLStringFile object
 curl_close(CurlHandle $handle): void	Close a cURL session
-curl_copy_handle(CurlHandle $handle): CurlHandle|false	Copy a cURL handle along with all of its preferences
+curl_copy_handle(CurlHandle $handle): CurlHandle|false	Duplicate a cURL handle
 curl_errno(CurlHandle $handle): int	Return the last error number
 curl_error(CurlHandle $handle): string	Return a string containing the last error for the current session
 curl_escape(CurlHandle $handle, string $string): string|false	URL encodes the given string
@@ -758,9 +758,10 @@ curl_getinfo(CurlHandle $handle, ?int $option = null): mixed	Get information reg
 curl_init(?string $url = null): CurlHandle|false	Initialize a cURL session
 curl_multi_add_handle(CurlMultiHandle $multi_handle, CurlHandle $handle): int	Add a normal cURL handle to a cURL multi handle
 curl_multi_close(CurlMultiHandle $multi_handle): void	Remove all cURL handles from a multi handle
-curl_multi_errno(CurlMultiHandle $multi_handle): int	Return the last multi curl error number
-curl_multi_exec(CurlMultiHandle $multi_handle, int &$still_running): int	Run the sub-connections of the current cURL handle
-curl_multi_getcontent(CurlHandle $handle): ?string	Return the content of a cURL handle if CURLOPT_RETURNTRANSFER is set
+curl_multi_errno(CurlMultiHandle $multi_handle): int	Return the last error code recorded for a cURL multi handle
+curl_multi_exec(CurlMultiHandle $multi_handle, int &$still_running): int	Processes each of the handles in the stack
+curl_multi_get_handles(CurlMultiHandle $multi_handle): array	Return an array of CurlHandle objects currently attached to a CurlMultiHandle
+curl_multi_getcontent(CurlHandle $handle): ?string	Return the buffered content of a cURL handle
 curl_multi_info_read(CurlMultiHandle $multi_handle, int &$queued_messages = null): array|false	Get information about the current transfers
 curl_multi_init(): CurlMultiHandle	Returns a new cURL multi handle
 curl_multi_remove_handle(CurlMultiHandle $multi_handle, CurlHandle $handle): int	Remove a handle from a set of cURL handles
@@ -785,7 +786,7 @@ CURLFile()	(new) This class or CURLStringFile should be used to upload a file wi
 CurlHandle()	(new) A fully opaque class which replaces curl resources as of PHP 8
 CurlMultiHandle()	(new) A fully opaque class which replaces curl_multi resources as of PHP 8
 CurlShareHandle()	(new) A fully opaque class which replaces curl_share resources as of PHP 8
-CurlSharePersistentHandle()	(new) Represents a persistent cURL "share" handle
+CurlSharePersistentHandle()	(new) Represents a persistent cURL "share" handle, created by curl_share_init_persistent
 DateInterval(string $duration)	(new) Creates a new DateInterval object
 DateInterval::createFromDateString(string $datetime): DateInterval	Sets up a DateInterval from the relative parts of the string
 date_interval_create_from_date_string(string $datetime): DateInterval|false	Sets up a DateInterval from the relative parts of the string
@@ -935,6 +936,22 @@ timezone_offset_get()	Alias of DateTimeZone::getOffset
 timezone_open()	Alias of DateTimeZone::__construct
 timezone_transitions_get()	Alias of DateTimeZone::getTransitions
 timezone_version_get(): string	Gets the version of the timezonedb
+>absolute(): Time\Duration	(Time\Duration) Returns the absolute value of the duration
+>add(Time\Duration $duration): Time\Duration	(Time\Duration) Adds a duration
+Time\Duration::compare(Time\Duration $a, Time\Duration $b): int	Compares two durations
+Time\Duration()	(new) Private constructor to disallow direct instantiation
+>divideBy(int $divisor): Time\Duration	(Time\Duration) Divides the duration by an integer divisor
+Time\Duration::fromHours(int $hours): Time\Duration	Creates a duration from a number of hours
+Time\Duration::fromIso8601DurationString(string $specification): Time\Duration	Creates a duration from an ISO 8601 duration string
+Time\Duration::fromMicroseconds(int $microseconds): Time\Duration	Creates a duration from a number of microseconds
+Time\Duration::fromMilliseconds(int $milliseconds): Time\Duration	Creates a duration from a number of milliseconds
+Time\Duration::fromMinutes(int $minutes): Time\Duration	Creates a duration from a number of minutes
+Time\Duration::fromNanoseconds(int $nanoseconds): Time\Duration	Creates a duration from a number of nanoseconds
+Time\Duration::fromSeconds(int $seconds, int $nanoseconds = ?): Time\Duration	Creates a duration from a number of seconds and nanoseconds
+>multiplyBy(int $factor): Time\Duration	(Time\Duration) Multiplies the duration by an integer factor
+>negate(): Time\Duration	(Time\Duration) Returns the duration with the opposite sign
+>sub(Time\Duration $duration): Time\Duration	(Time\Duration) Subtracts a duration
+>__unserialize(array $data): void	(Time\Duration) Restores a duration from serialized data
 DateError()	(new) Thrown when the timezone database is not found, or contains invalid data
 DateException()	(new) Parent class of Date/Time exceptions, for issues that come to light due to user input, or free form text arguments that need to be parsed
 DateInvalidOperationException()	(new) Thrown by DateTimeImmutable::sub and DateTime::sub when an unsupported operation is attempted
@@ -947,11 +964,12 @@ DateRangeError()	(new) Thrown by DateTime::getTimestamp, DateTimeImmutable::getT
 DateTimeImmutable()	(new) Representation of date and time
 DateTimeInterface()	(new) DateTimeInterface was created so that parameter, return, or property type declarations may accept either DateTimeImmutable or DateTime as a value
 DateTimeZone()	(new) Representation of time zone
+Time\TimeException()	(new) The base exception for the Time namespace
 dba_close(Dba\Connection $dba): void	Close a DBA database
 dba_delete(string|array $key, Dba\Connection $dba): bool	Delete DBA entry specified by key
 dba_exists(string|array $key, Dba\Connection $dba): bool	Check whether key exists
 dba_fetch(string|array $key, Dba\Connection $dba, int $skip = ?): string|false	Fetch data specified by key
-dba_fetch(string|array $key, int $skip, resource $dba): string	Fetch data specified by key
+dba_fetch(string|array $key, int $skip, Dba\Connection $dba): string|false	Fetch data specified by key
 dba_firstkey(Dba\Connection $dba): string|false	Fetch first key
 dba_handlers(bool $full_info = false): array	List all the handlers available
 dba_insert(string|array $key, string $value, Dba\Connection $dba): bool	Insert entry
@@ -1013,6 +1031,8 @@ Directory()	(new) Instances of Directory are created by calling the dir function
 >before(Dom\Node|string ...$nodes): void	(Dom\ChildNode) 
 >remove(): void	(Dom\ChildNode) 
 >replaceWith(Dom\Node|string ...$nodes): void	(Dom\ChildNode) 
+>getElementsByClassName(string $classNames): Dom\HTMLCollection	(Dom\Element) Returns a collection of descendant elements that have the given classes
+>insertAdjacentHTML(Dom\AdjacentPosition $where, string $string): void	(Dom\Element) Parses a string as HTML or XML and inserts the result at a given position
 Dom\HTMLDocument::createEmpty(string $encoding = "UTF-8"): Dom\HTMLDocument	Creates an empty HTML document
 Dom\HTMLDocument::createFromFile(string $path, int $options = ?, ?string $overrideEncoding = null): Dom\HTMLDocument	Parses an HTML document from a file
 Dom\HTMLDocument::createFromString(string $source, int $options = ?, ?string $overrideEncoding = null): Dom\HTMLDocument	Parses an HTML document from a string
@@ -1173,7 +1193,7 @@ DOMXPath(DOMDocument $document, bool $registerNodeNS = true)	(new) Creates a new
 >query(string $expression, ?DOMNode $contextNode = null, bool $registerNodeNS = true): mixed	(DOMXPath) Evaluates the given XPath expression
 DOMXPath::quote(string $str): string	Quotes a string for use in an XPath expression
 >registerNamespace(string $prefix, string $namespace): bool	(DOMXPath) Registers the namespace with the DOMXPath object
->registerPhpFunctionNS(string $namespaceURI, string $name, callable $callable): void	(DOMXPath) Register a PHP functions as namespaced XPath function
+>registerPhpFunctionNS(string $namespaceURI, string $name, callable $callable): void	(DOMXPath) Register a PHP function as namespaced XPath function
 >registerPhpFunctions(string|array|null $restrict = null): void	(DOMXPath) Register PHP functions as XPath functions
 dom_import_simplexml(object $node): DOMAttr|DOMElement	Gets a DOMAttr or DOMElement object from a SimpleXMLElement object
 Dom\import_simplexml(object $node): Dom\Attr|Dom\Element	Gets a Dom\Attr or Dom\Element object from a SimpleXMLElement object
@@ -1181,7 +1201,7 @@ DOMCharacterData()	(new) Represents nodes with character data
 DOMChildNode()	(new) 
 DOMDocumentType()	(new) Each DOMDocument has a doctype attribute whose value is either null or a DOMDocumentType object
 DOMEntity()	(new) This interface represents a known entity, either parsed or unparsed, in an XML document
-DOMException()	(new) See also 
+DOMException()	(new) DOM operations raise exceptions under particular circumstances, i
 DOMNamedNodeMap()	(new) 
 DOMNameSpaceNode()	(new) 
 DOMNode()	(new) 
@@ -1494,6 +1514,8 @@ enchant_dict_get_error(EnchantDictionary $dictionary): string|false	Returns the 
 enchant_dict_is_added(EnchantDictionary $dictionary, string $word): bool	Whether or not 'word' exists in this spelling-session
 enchant_dict_is_in_session()	Alias of enchant_dict_is_added
 enchant_dict_quick_check(EnchantDictionary $dictionary, string $word, array &$suggestions = null): bool	Check the word is correctly spelled and provide suggestions
+enchant_dict_remove_from_session(EnchantDictionary $dictionary, string $word): void	Remove a word from the session dictionary
+enchant_dict_remove(EnchantDictionary $dictionary, string $word): void	Add a word to the exclusion list and remove it from the personal dictionary
 enchant_dict_store_replacement(EnchantDictionary $dictionary, string $misspelled, string $correct): void	Add a correction for a word
 enchant_dict_suggest(EnchantDictionary $dictionary, string $word): array	Suggest spellings for a word
 EnchantBroker()	(new) A fully opaque class which replaces enchant_broker resources as of PHP 8
@@ -1969,7 +1991,7 @@ fdf_set_version(resource $fdf_document, string $version): bool	Sets version numb
 FFI::addr(FFI\CData &$ptr): FFI\CData	Creates an unmanaged pointer to C data
 FFI::alignof(FFI\CData|FFI\CType &$ptr): int	Gets the alignment
 FFI::arrayType(FFI\CType $type, array $dimensions): FFI\CType	Dynamically constructs a new C array type
->cast(FFI\CType|string $type, FFI\CData|int|float|bool|null &$ptr): ?FFI\CData	(FFI) Performs a C type cast
+>cast(FFI\CType|string $type, FFI\CData|int|float|bool|null &$ptr): FFI\CData	(FFI) Performs a C type cast
 FFI::cdef(string $code = "", ?string $lib = null): FFI	Creates a new FFI object
 FFI::free(FFI\CData &$ptr): void	Releases an unmanaged data structure
 FFI::isNull(FFI\CData &$ptr): bool	Checks whether a FFI\CData is a null pointer
@@ -1977,11 +1999,11 @@ FFI::load(string $filename): ?FFI	Loads C declarations from a C header file
 FFI::memcmp(string|FFI\CData &$ptr1, string|FFI\CData &$ptr2, int $size): int	Compares memory areas
 FFI::memcpy(FFI\CData &$to, FFI\CData|string &$from, int $size): void	Copies one memory area to another
 FFI::memset(FFI\CData &$ptr, int $value, int $size): void	Fills a memory area
-FFI(FFI\CType|string $type, bool $owned = true, bool $persistent = false): ?FFI\CData	(new) Creates a C data structure
+FFI(FFI\CType|string $type, bool $owned = true, bool $persistent = false): FFI\CData	(new) Creates a C data structure
 FFI::scope(string $name): FFI	Instantiates an FFI object with C declarations parsed during preloading
 FFI::sizeof(FFI\CData|FFI\CType &$ptr): int	Gets the size of C data or types
 FFI::string(FFI\CData &$ptr, ?int $size = null): string	Creates a PHP string from a memory area
->type(string $type): ?FFI\CType	(FFI) Creates an FFI\CType object from a C declaration
+>type(string $type): FFI\CType	(FFI) Creates an FFI\CType object from a C declaration
 FFI::typeof(FFI\CData &$ptr): FFI\CType	Gets the FFI\CType of FFI\CData
 FFI\CData()	(new) FFI\CData objects can be used in a number of ways as a regular PHP data: C data of scalar types can be read and assigned via the $cdata property, e
 FFI\CType()	(new) 
@@ -2134,15 +2156,15 @@ FTP\Connection()	(new) A fully opaque class which replaces a ftp resource as of 
 call_user_func_array(callable $callback, array $args): mixed	Call a callback with an array of parameters
 call_user_func(callable $callback, mixed ...$args): mixed	Call the callback given by the first parameter
 create_function(string $args, string $code): string	Create a function dynamically by evaluating a string of code
-forward_static_call_array(callable $callback, array $args): mixed	Call a static method and pass the arguments as array
-forward_static_call(callable $callback, mixed ...$args): mixed	Call a static method
+forward_static_call_array(callable $callback, array $args): mixed	Call a callback with an array of parameters, preserving the current called class
+forward_static_call(callable $callback, mixed ...$args): mixed	Call a callback while preserving the current called class
 func_get_arg(int $position): mixed	Return an item from the argument list
 func_get_args(): array	Returns an array comprising a function's argument list
 func_num_args(): int	Returns the number of arguments passed to the function
 function_exists(string $function): bool	Return true if the given function has been defined
 get_defined_functions(bool $exclude_disabled = true): array	Returns an array of all defined functions
 register_shutdown_function(callable $callback, mixed ...$args): void	Register a function for execution on shutdown
-register_tick_function(callable $callback, mixed ...$args): bool	Register a function for execution on each tick
+register_tick_function(callable $callback, mixed ...$args): true	Register a function for execution on each tick
 unregister_tick_function(callable $callback): void	De-register a function for execution on each tick
 >addOptions(int $option): bool	(GearmanClient) Add client options
 >addServer(string $host = null, int $port = ?, bool $setupExceptionHandler = true): bool	(GearmanClient) Add a job server to the client
@@ -2776,7 +2798,7 @@ imagecolorclosesthwb(GdImage $image, int $red, int $green, int $blue): int	Get t
 imagecolordeallocate(GdImage $image, int $color): true	De-allocate a color for an image
 imagecolorexact(GdImage $image, int $red, int $green, int $blue): int	Get the index of the specified color
 imagecolorexactalpha(GdImage $image, int $red, int $green, int $blue, int $alpha): int	Get the index of the specified color + alpha
-imagecolormatch(GdImage $image1, GdImage $image2): true	Makes the colors of the palette version of an image more closely match the true color version
+imagecolormatch(GdImage $image1, GdImage $image2): true	Adjusts the palette of an image to match a true color version of it
 imagecolorresolve(GdImage $image, int $red, int $green, int $blue): int	Get the index of the specified color or its closest possible alternative
 imagecolorresolvealpha(GdImage $image, int $red, int $green, int $blue, int $alpha): int	Get the index of the specified color + alpha or its closest possible alternative
 imagecolorset(GdImage $image, int $color, int $red, int $green, int $blue, int $alpha = ?): ?false	Set the color for the specified palette index
@@ -3512,7 +3534,7 @@ ini_parse_quantity(string $shorthand): int	Get interpreted size from ini shortha
 ini_restore(string $option): void	Restores the value of a configuration option
 ini_set(string $option, string|int|float|bool|null $value): string|false	Sets the value of a configuration option
 memory_get_peak_usage(bool $real_usage = false): int	Returns the peak of memory allocated by PHP
-memory_get_usage(bool $real_usage = false): int	Returns the amount of memory allocated to PHP
+memory_get_usage(bool $real_usage = false): int	Returns the amount of memory allocated to the PHP script, or reserved from the system by PHP's memory manager
 memory_reset_peak_usage(): void	Reset the peak memory usage
 php_ini_loaded_file(): string|false	Retrieve a path to the loaded php.ini file
 php_ini_scanned_files(): string|false	Return a list of .ini files parsed from the additional ini dir
@@ -3607,6 +3629,8 @@ intl_get_error_code(): int	Get the last error code
 intl_get_error_message(): string	Get description of the last error
 intl_is_failure(int $errorCode): bool	Check whether the given error code indicates failure
 grapheme_extract(string $haystack, int $size, int $type = GRAPHEME_EXTR_COUNT, int $offset = ?, int &$next = null): string|false	Function to extract a sequence of default grapheme clusters from a text buffer, which must be encoded in UTF-8
+grapheme_levenshtein(string $string1, string $string2, int $insertion_cost = 1, int $replacement_cost = 1, int $deletion_cost = 1, string $locale = ""): int|false	Calculate Levenshtein distance between two strings in grapheme units
+grapheme_str_pad(string $string, int $length, string $pad_string = " ", int $pad_type = STR_PAD_RIGHT): string|false	Pad a string to a certain length in grapheme clusters with another string
 grapheme_str_split(string $string, int $length = 1): array|false	Split a string into an array
 grapheme_stripos(string $haystack, string $needle, int $offset = ?, string $locale = ""): int|false	Find position (in grapheme units) of first occurrence of a case-insensitive string
 grapheme_stristr(string $haystack, string $needle, bool $beforeNeedle = false, string $locale = ""): string|false	Returns part of haystack string from the first occurrence of case-insensitive needle to the end of haystack
@@ -3627,7 +3651,7 @@ IntlBreakIterator::createTitleInstance(?string $locale = null): ?IntlBreakIterat
 IntlBreakIterator::createWordInstance(?string $locale = null): ?IntlBreakIterator	Create break iterator for word breaks
 >current(): int	(IntlBreakIterator) Get index of current position
 >first(): int	(IntlBreakIterator) Set position to the first character in the text
->following(int $offset): int	(IntlBreakIterator) Advance the iterator to the first boundary following specified offset
+>following(int $offset): int	(IntlBreakIterator) Move the iterator to the first boundary after an offset
 >getErrorCode(): int	(IntlBreakIterator) Get last error code on the object
 intl_get_error_code(): int	Get last error code on the object
 >getErrorMessage(): string	(IntlBreakIterator) Get last error message on the object
@@ -3716,8 +3740,8 @@ intlcal_is_weekend(IntlCalendar $calendar, ?float $timestamp = null): bool	Wheth
 intlcal_roll(IntlCalendar $calendar, int $field, int|bool $value): bool	Add value to field without carrying into more significant fields
 >set(int $field, int $value): true	(IntlCalendar) Set a time field or several common fields at once
 >set(int $year, int $month, int $dayOfMonth = NULL, int $hour = NULL, int $minute = NULL, int $second = NULL): true	(IntlCalendar) Set a time field or several common fields at once
-intlcal_set(IntlCalendar $cal, int $field, int $value): true	Set a time field or several common fields at once
-intlcal_set(IntlCalendar $cal, int $year, int $month, int $dayOfMonth = NULL, int $hour = NULL, int $minute = NULL, int $second = NULL): bool	Set a time field or several common fields at once
+intlcal_set(IntlCalendar $calendar, int $field, int $value): true	Set a time field or several common fields at once
+intlcal_set(IntlCalendar $calendar, int $year, int $month, int $dayOfMonth = NULL, int $hour = NULL, int $minute = NULL, int $second = NULL): true	Set a time field or several common fields at once
 >setDate(int $year, int $month, int $dayOfMonth): void	(IntlCalendar) Set a date fields
 >setDateTime(int $year, int $month, int $dayOfMonth, int $hour, int $minute, ?int $second = null): void	(IntlCalendar) Set a date and time fields
 >setFirstDayOfWeek(int $dayOfWeek): true	(IntlCalendar) Set the day on which the week is deemed to start
@@ -3799,18 +3823,21 @@ IntlChar::toupper(int|string $codepoint): int|string|null	Make Unicode character
 IntlDatePatternGenerator::create(?string $locale = null): ?IntlDatePatternGenerator	Creates a new IntlDatePatternGenerator instance
 >getBestPattern(string $skeleton): string|false	(IntlDatePatternGenerator) Determines the most suitable date/time format
 IntlGregorianCalendar(IntlTimeZone $tz = ?, string $locale = ?)	(new) Create the Gregorian Calendar class
-IntlGregorianCalendar(int $timeZoneOrYear, int $localeOrMonth, int $dayOfMonth)	(new) Create the Gregorian Calendar class
-IntlGregorianCalendar(int $timeZoneOrYear, int $localeOrMonth, int $dayOfMonth, int $hour, int $minute, int $second = ?)	(new) Create the Gregorian Calendar class
 IntlGregorianCalendar::createFromDate(int $year, int $month, int $dayOfMonth): static	Create a new IntlGregorianCalendar instance from date
 IntlGregorianCalendar::createFromDateTime(int $year, int $month, int $dayOfMonth, int $hour, int $minute, ?int $second = null): static	Create a new IntlGregorianCalendar instance from date and time
 >getGregorianChange(): float	(IntlGregorianCalendar) Get the Gregorian Calendar change date
+intlgregcal_get_gregorian_change(IntlGregorianCalendar $calendar): float	Get the Gregorian Calendar change date
 >isLeapYear(int $year): bool	(IntlGregorianCalendar) Determine if the given year is a leap year
->setGregorianChange(float $timestamp): bool	(IntlGregorianCalendar) Set the Gregorian Calendar the change date
+intlgregcal_is_leap_year(IntlGregorianCalendar $calendar, int $year): bool	Determine if the given year is a leap year
+>setGregorianChange(float $timestamp): bool	(IntlGregorianCalendar) Set the Gregorian Calendar change date
+intlgregcal_set_gregorian_change(IntlGregorianCalendar $calendar, float $timestamp): bool	Set the Gregorian Calendar change date
 >current(): mixed	(IntlIterator) Get the current element
 >key(): mixed	(IntlIterator) Get the current key
 >next(): void	(IntlIterator) Move forward to the next element
 >rewind(): void	(IntlIterator) Rewind the iterator to the first element
 >valid(): bool	(IntlIterator) Check if current position is valid
+IntlListFormatter(string $locale, int $type = IntlListFormatter::TYPE_AND, int $width = IntlListFormatter::WIDTH_WIDE)	(new) Creates a new IntlListFormatter instance
+>format(array $strings): string|false	(IntlListFormatter) Format a list of items
 >getBreakIterator(): IntlBreakIterator	(IntlPartsIterator) Get IntlBreakIterator backing this parts iterator
 IntlRuleBasedBreakIterator(string $rules, bool $compiled = false)	(new) Create iterator from ruleset
 >getBinaryRules(): string|false	(IntlRuleBasedBreakIterator) Get the binary form of compiled rules
@@ -3852,8 +3879,8 @@ IntlTimeZone::getIDForWindowsID(string $timezoneId, ?string $region = null): str
 intltz_get_id_for_windows_id(string $timezoneId, ?string $region = null): string|false	Translate a Windows timezone into a system timezone
 >getOffset(float $timestamp, bool $local, int &$rawOffset, int &$dstOffset): bool	(IntlTimeZone) Get the time zone raw and GMT offset for the given moment in time
 intltz_get_offset(IntlTimeZone $timezone, float $timestamp, bool $local, int &$rawOffset, int &$dstOffset): bool	Get the time zone raw and GMT offset for the given moment in time
->getRawOffset(): int	(IntlTimeZone) Get the raw GMT offset (before taking daylight savings time into account
-intltz_get_raw_offset(IntlTimeZone $timezone): int	Get the raw GMT offset (before taking daylight savings time into account
+>getRawOffset(): int	(IntlTimeZone) Get the raw GMT offset (before taking daylight savings time into account)
+intltz_get_raw_offset(IntlTimeZone $timezone): int	Get the raw GMT offset (before taking daylight savings time into account)
 IntlTimeZone::getRegion(string $timezoneId): string|false	Get the region code associated with the given system time zone ID
 intltz_get_region(string $timezoneId): string|false	Get the region code associated with the given system time zone ID
 IntlTimeZone::getTZDataVersion(): string|false	Get the timezone data version currently used by ICU
@@ -3870,6 +3897,8 @@ intltz_to_date_time_zone(IntlTimeZone $timezone): DateTimeZone|false	Convert to 
 intltz_use_daylight_time(IntlTimeZone $timezone): bool	Check if this time zone uses daylight savings time
 Locale::acceptFromHttp(string $header): string|false	Tries to find out best available locale based on HTTP "Accept-Language" header
 locale_accept_from_http(string $header): string|false	Tries to find out best available locale based on HTTP "Accept-Language" header
+Locale::addLikelySubtags(string $locale): string|false	Add likely subtags to a locale
+locale_add_likely_subtags(string $locale): string|false	Add likely subtags to a locale
 Locale::canonicalize(string $locale): ?string	Canonicalize the locale string
 Locale::composeLocale(array $subtags): string|false	Returns a correctly ordered and delimited locale ID
 locale_compose(array $subtags): string|false	Returns a correctly ordered and delimited locale ID
@@ -3897,10 +3926,12 @@ Locale::getRegion(string $locale): ?string	Gets the region for the input locale
 locale_get_region(string $locale): ?string	Gets the region for the input locale
 Locale::getScript(string $locale): ?string	Gets the script for the input locale
 locale_get_script(string $locale): ?string	Gets the script for the input locale
-Locale::isRightToLeft(string $locale = ""): bool	Check whether a locale uses a right-to-left writing system
-locale_is_right_to_left(string $locale = ""): bool	Check whether a locale uses a right-to-left writing system
+Locale::isRightToLeft(string $locale): bool	Check whether a locale uses a right-to-left writing system
+locale_is_right_to_left(string $locale): bool	Check whether a locale uses a right-to-left writing system
 Locale::lookup(array $languageTag, string $locale, bool $canonicalize = false, ?string $defaultLocale = null): ?string	Searches the language tag list for the best match to the language
 locale_lookup(array $languageTag, string $locale, bool $canonicalize = false, ?string $defaultLocale = null): ?string	Searches the language tag list for the best match to the language
+Locale::minimizeSubtags(string $locale): string|false	Remove likely subtags from a locale
+locale_minimize_subtags(string $locale): string|false	Remove likely subtags from a locale
 Locale::parseLocale(string $locale): ?array	Returns a key-value array of locale ID subtag elements
 locale_parse(string $locale): ?array	Returns a key-value array of locale ID subtag elements
 Locale::setDefault(string $locale): true	Sets the default runtime locale
@@ -4028,6 +4059,17 @@ MessageFormatter()	(new) MessageFormatter is a concrete class that enables users
 Normalizer()	(new) The Unicode Consortium has defined a number of normalization forms reflecting the various needs of applications: Normalization Form D (NFD) - Canonical Decomposition Normalization Form C (NFC) - Canonical Decomposition followed by Canonical Composition Normalization Form KD (NFKD) - Compatibility Decomposition Normalization Form KC (NFKC) - Compatibility Decomposition followed by Canonical Composition The different forms are defined in terms of a set of transformations on the text, transformations that are expressed by both an algorithm and a set of data files
 NumberFormatter()	(new) For currencies you can use currency format type to create a formatter that returns a string with the formatted number and the appropriate currency sign
 ResourceBundle()	(new) Localized software products often require sets of data that are to be customized depending on current locale, e
+Io\Poll\Backend::getAvailableBackends(): array	Returns the backends available on the platform
+>isAvailable(): bool	(Io\Poll\Backend) Checks whether the backend is available on the platform
+>supportsEdgeTriggering(): bool	(Io\Poll\Backend) Checks whether the backend supports edge-triggered events
+>add(Io\Poll\Handle $handle, array $events, mixed $data = null): Io\Poll\Watcher	(Io\Poll\Context) Starts watching a handle
+Io\Poll\Context(Io\Poll\Backend $backend = Io\Poll\Backend::Auto)	(new) Creates a polling context
+>getBackend(): Io\Poll\Backend	(Io\Poll\Context) Returns the backend used by the context
+>wait(?Time\Duration $timeout = null, ?int $maxEvents = null): array	(Io\Poll\Context) Waits for events on the watched handles
+StreamPollHandle(resource $stream)	(new) Creates a poll handle for a stream
+>getStream(): resource	(StreamPollHandle) Returns the stream of the handle
+>isValid(): bool	(StreamPollHandle) Checks whether the stream is open and not at end-of-file
+Io\Poll\Handle()	(new) Represents something an Io\Poll\Context can watch
 json_decode(string $json, ?bool $associative = null, int $depth = 512, int $flags = ?): mixed	Decodes a JSON string
 json_encode(mixed $value, int $flags = ?, int $depth = 512): string|false	Returns the JSON representation of a value
 json_last_error_msg(): string	Returns the error string of the last json_validate(), json_encode() or json_decode() call
@@ -4182,6 +4224,7 @@ atanh(float $num): float	Inverse hyperbolic tangent
 base_convert(string $num, int $from_base, int $to_base): string	Convert a number between arbitrary bases
 bindec(string $binary_string): int|float	Binary to decimal
 ceil(int|float $num): float	Round fractions up
+clamp(mixed $value, mixed $min, mixed $max): mixed	Return the given value if in range, else return the nearest bound
 cos(float $num): float	Cosine
 cosh(float $num): float	Hyperbolic cosine
 decbin(int $num): string	Decimal to binary
@@ -5052,7 +5095,7 @@ mysql_xdevapi\SqlStatementResult()	(new) Description constructor
 >getGeneratedIds(): array	(mysql_xdevapi\SqlStatementResult) Get generated ids
 >getLastInsertId(): String	(mysql_xdevapi\SqlStatementResult) Get last insert id
 >getWarnings(): array	(mysql_xdevapi\SqlStatementResult) Get warnings from last operation
->getWarningCounts(): int	(mysql_xdevapi\SqlStatementResult) Get warning count from last operation
+>getWarningsCount(): int	(mysql_xdevapi\SqlStatementResult) Get warning count from last operation
 >hasData(): bool	(mysql_xdevapi\SqlStatementResult) Check if result has data
 >nextResult(): mysql_xdevapi\Result	(mysql_xdevapi\SqlStatementResult) Get next result
 mysql_xdevapi\Statement()	(new) Description constructor
@@ -5109,13 +5152,9 @@ mysql_xdevapi\Exception()	(new)
 mysql_xdevapi\Executable()	(new) 
 mysql_xdevapi\FieldMetadata()	(new) 
 mysql_xdevapi\SchemaObject()	(new) 
-mysqli_connect()	Alias of mysqli::__construct
->escape_string()	(mysqli) Alias of mysqli_real_escape_string
 mysqli_execute()	Alias of mysqli_stmt_execute
 mysqli_get_client_stats(): array	Returns client per-process statistics
 mysqli_get_links_stats(): array	Return information about open and cached links
-mysqli_report()	Alias of mysqli_driver->report_mode
->set_opt()	(mysqli) Alias of mysqli_options
 mysqli_affected_rows(mysqli $mysql): int|string	Gets the number of affected rows in a previous MySQL operation
 >autocommit(bool $enable): bool	(mysqli) Turns on or off auto-committing database modifications
 mysqli_autocommit(mysqli $mysql, bool $enable): bool	Turns on or off auto-committing database modifications
@@ -5140,6 +5179,7 @@ mysqli_dump_debug_info(mysqli $mysql): bool	Dump debugging information into the 
 mysqli_errno(mysqli $mysql): int	Returns the error code for the most recent function call
 mysqli_error_list(mysqli $mysql): array	Returns a list of errors from the last command executed
 mysqli_error(mysqli $mysql): string	Returns a string description of the last error
+>escape_string()	(mysqli) Alias of mysqli_real_escape_string
 >execute_query(string $query, ?array $params = null): mysqli_result|bool	(mysqli) Prepares, binds parameters, and executes SQL statement
 mysqli_execute_query(mysqli $mysql, string $query, ?array $params = null): mysqli_result|bool	Prepares, binds parameters, and executes SQL statement
 mysqli_field_count(mysqli $mysql): int	Returns the number of columns for the most recent query
@@ -5179,6 +5219,8 @@ mysqli_poll(?array &$read, ?array &$error, array &$reject, int $seconds, int $mi
 mysqli_prepare(mysqli $mysql, string $query): mysqli_stmt|false	Prepares an SQL statement for execution
 >query(string $query, int $result_mode = MYSQLI_STORE_RESULT): mysqli_result|bool	(mysqli) Performs a query on the database
 mysqli_query(mysqli $mysql, string $query, int $result_mode = MYSQLI_STORE_RESULT): mysqli_result|bool	Performs a query on the database
+>quote_string(string $string): string	(mysqli) Quotes and escapes a string for use in an SQL statement
+mysqli_quote_string(mysqli $mysql, string $string): string	Quotes and escapes a string for use in an SQL statement
 >real_connect(?string $hostname = null, ?string $username = null, ?string $password = null, ?string $database = null, ?int $port = null, ?string $socket = null, int $flags = ?): bool	(mysqli) Opens a connection to the MySQL server
 mysqli_real_connect(mysqli $mysql, ?string $hostname = null, ?string $username = null, ?string $password = null, ?string $database = null, ?int $port = null, ?string $socket = null, int $flags = ?): bool	Opens a connection to the MySQL server
 >real_escape_string(string $string): string	(mysqli) Escapes special characters in a string for use in an SQL statement, taking into account the current charset of the connection
@@ -5199,6 +5241,7 @@ mysqli_savepoint(mysqli $mysql, string $name): bool	Set a named transaction save
 mysqli_select_db(mysqli $mysql, string $database): bool	Selects the default database for database queries
 >set_charset(string $charset): bool	(mysqli) Sets the client character set
 mysqli_set_charset(mysqli $mysql, string $charset): bool	Sets the client character set
+>set_opt()	(mysqli) Alias of mysqli_options
 mysqli_sqlstate(mysqli $mysql): string	Returns the SQLSTATE error from previous MySQL operation
 >ssl_set(?string $key, ?string $certificate, ?string $ca_certificate, ?string $ca_path, ?string $cipher_algos): true	(mysqli) Used for establishing secure connections using SSL
 mysqli_ssl_set(mysqli $mysql, ?string $key, ?string $certificate, ?string $ca_certificate, ?string $ca_path, ?string $cipher_algos): true	Used for establishing secure connections using SSL
@@ -5280,7 +5323,7 @@ mysqli_stmt_free_result(mysqli_stmt $statement): void	Frees stored result memory
 mysqli_stmt_get_result(mysqli_stmt $statement): mysqli_result|false	Gets a result set from a prepared statement as a mysqli_result object
 >get_warnings(): mysqli_warning|false	(mysqli_stmt) Get result of SHOW WARNINGS
 mysqli_stmt_get_warnings(mysqli_stmt $statement): mysqli_warning|false	Get result of SHOW WARNINGS
-mysqli_stmt_insert_id(mysqli_stmt $statement): int|string	Get the ID generated from the previous INSERT operation
+mysqli_stmt_insert_id(mysqli_stmt $statement): int|string	Returns the value generated for an AUTO_INCREMENT column by the last statement executed
 >more_results(): bool	(mysqli_stmt) Check if there are more query results from a multiple query
 mysqli_stmt_more_results(mysqli_stmt $statement): bool	Check if there are more query results from a multiple query
 >next_result(): bool	(mysqli_stmt) Reads the next result from a multiple query
@@ -5319,7 +5362,7 @@ getprotobyname(string $protocol): int|false	Get protocol number associated with 
 getprotobynumber(int $protocol): string|false	Get protocol name associated with protocol number
 getservbyname(string $service, string $protocol): int|false	Get port number associated with an Internet service and protocol
 getservbyport(int $port, string $protocol): string|false	Get Internet service which corresponds to port and protocol
-header_register_callback(callable $callback): bool	Call a header function
+header_register_callback(callable $callback): true	Call a header function
 header_remove(?string $name = null): void	Remove previously set headers
 header(string $header, bool $replace = true, int $response_code = ?): void	Send a raw HTTP header
 headers_list(): array	Returns a list of response headers sent (or ready to send)
@@ -5337,8 +5380,8 @@ pfsockopen(string $hostname, int $port = -1, int &$error_code = null, string &$e
 request_parse_body(?array $options = null): array	Read and parse the request body and return the result
 setcookie(string $name, string $value = "", int $expires_or_options = ?, string $path = "", string $domain = "", bool $secure = false, bool $httponly = false): bool	Send a cookie
 setcookie(string $name, string $value = "", array $options = []): bool	Send a cookie
-setrawcookie(string $name, string $value = ?, int $expires_or_options = ?, string $path = ?, string $domain = ?, bool $secure = false, bool $httponly = false): bool	Send a cookie without urlencoding the cookie value
-setrawcookie(string $name, string $value = ?, array $options = []): bool	Send a cookie without urlencoding the cookie value
+setrawcookie(string $name, string $value = "", int $expires_or_options = ?, string $path = "", string $domain = "", bool $secure = false, bool $httponly = false): bool	Send a cookie without urlencoding the cookie value
+setrawcookie(string $name, string $value = "", array $options = []): bool	Send a cookie without urlencoding the cookie value
 socket_get_status()	Alias of stream_get_meta_data
 socket_set_blocking()	Alias of stream_set_blocking
 socket_set_timeout()	Alias of stream_set_timeout
@@ -5819,6 +5862,7 @@ pdo_drivers(): array	Return an array of available PDO drivers
 >quote(string $string, int $type = PDO::PARAM_STR): string|false	(PDO) Quotes a string for use in a query
 >rollBack(): bool	(PDO) Rolls back a transaction
 >setAttribute(int $attribute, mixed $value): bool	(PDO) Set an attribute
+>getCode(): int|string	(PDOException) Gets the SQLSTATE error code
 >bindColumn(string|int $column, mixed &$var, int $type = PDO::PARAM_STR, int $maxLength = ?, mixed $driverOptions = null): bool	(PDOStatement) Bind a column to a PHP variable
 >bindParam(string|int $param, mixed &$var, int $type = PDO::PARAM_STR, int $maxLength = ?, mixed $driverOptions = null): bool	(PDOStatement) Binds a parameter to the specified variable name
 >bindValue(string|int $param, mixed $value, int $type = PDO::PARAM_STR): bool	(PDOStatement) Binds a value to a parameter
@@ -5881,6 +5925,7 @@ Pdo\Pgsql()	(new) This driver supports a dedicated SQL query parser for the Post
 >createFunction(string $function_name, callable $callback, int $num_args = -1, int $flags = ?): bool	(Pdo\Sqlite) Registers a user-defined function for use in SQL statements
 >loadExtension(string $name): void	(Pdo\Sqlite) Description
 >openBlob(string $table, string $column, int $rowid, ?string $dbname = "main", int $flags = Pdo\Sqlite::OPEN_READONLY): resource|false	(Pdo\Sqlite) Description
+>setAuthorizer(?callable $callback): void	(Pdo\Sqlite) Configures a callback to be used as an authorizer to limit what a statement can do
 >sqliteCreateAggregate(string $name, callable $step, callable $finalize, int $numArgs = -1): bool	(PDO) Alias Pdo\Sqlite::createAggregate
 >sqliteCreateCollation(string $name, callable $callback): bool	(PDO) Alias Pdo\Sqlite::createCollation
 >sqliteCreateFunction(string $function_name, callable $callback, int $num_args = -1, int $flags = ?): bool	(PDO) Alias Pdo\Sqlite::createFunction
@@ -5889,6 +5934,7 @@ pg_affected_rows(PgSql\Result $result): int	Returns number of affected records (
 pg_cancel_query(PgSql\Connection $connection): bool	Cancel an asynchronous query
 pg_change_password(PgSql\Connection $connection, string $user, string $password): bool	Change a PostgreSQL user's password
 pg_client_encoding(?PgSql\Connection $connection = null): string	Gets the client encoding
+pg_close_stmt(PgSql\Connection $connection, string $statement_name): PgSql\Result|false	Closes a prepared statement
 pg_close(?PgSql\Connection $connection = null): true	Closes a PostgreSQL connection
 pg_connect_poll(PgSql\Connection $connection): int	Poll the status of an in-progress asynchronous PostgreSQL connection attempt
 pg_connect(string $connection_string, int $flags = ?): PgSql\Connection|false	Open a PostgreSQL connection
@@ -5912,15 +5958,15 @@ pg_fetch_all(PgSql\Result $result, int $mode = PGSQL_ASSOC): array	Fetches all r
 pg_fetch_array(PgSql\Result $result, ?int $row = null, int $mode = PGSQL_BOTH): array|false	Fetch a row as an array
 pg_fetch_assoc(PgSql\Result $result, ?int $row = null): array|false	Fetch a row as an associative array
 pg_fetch_object(PgSql\Result $result, ?int $row = null, string $class = "stdClass", array $constructor_args = []): object|false	Fetch a row as an object
-pg_fetch_result(PgSql\Result $result, string|false|null $row, mixed $field): string|false|null	Returns values from a result instance
-pg_fetch_result(PgSql\Result $result, mixed $field): string|false|null	Returns values from a result instance
+pg_fetch_result(PgSql\Result $result, string|int|null $row, string|int $field): string|false|null	Returns values from a result instance
+pg_fetch_result(PgSql\Result $result, string|int $field): string|false|null	Returns values from a result instance
 pg_fetch_row(PgSql\Result $result, ?int $row = null, int $mode = PGSQL_NUM): array|false	Get a row as an enumerated array
-pg_field_is_null(PgSql\Result $result, string|false|null $row, mixed $field): int	Test if a field is SQL NULL
-pg_field_is_null(PgSql\Result $result, mixed $field): int	Test if a field is SQL NULL
+pg_field_is_null(PgSql\Result $result, string|int|null $row, string|int $field): int|false	Test if a field is SQL NULL
+pg_field_is_null(PgSql\Result $result, string|int $field): int|false	Test if a field is SQL NULL
 pg_field_name(PgSql\Result $result, int $field): string	Returns the name of a field
 pg_field_num(PgSql\Result $result, string $field): int	Returns the field number of the named field
-pg_field_prtlen(PgSql\Result $result, string|false|null $row, mixed $field_name_or_number): int	Returns the printed length
-pg_field_prtlen(PgSql\Result $result, mixed $field_name_or_number): int	Returns the printed length
+pg_field_prtlen(PgSql\Result $result, string|int|null $row, string|int $field): int|false	Returns the printed length
+pg_field_prtlen(PgSql\Result $result, string|int $field): int|false	Returns the printed length
 pg_field_size(PgSql\Result $result, int $field): int	Returns the internal storage size of the named field
 pg_field_table(PgSql\Result $result, int $field, bool $oid_only = false): string|int|false	Returns the name or oid of the tables field
 pg_field_type_oid(PgSql\Result $result, int $field): string|int	Returns the type ID (OID) for the corresponding field number
@@ -5937,15 +5983,15 @@ pg_last_error(?PgSql\Connection $connection = null): string	Get the last error m
 pg_last_notice(PgSql\Connection $connection, int $mode = PGSQL_NOTICE_LAST): array|string|bool	Returns the last notice message from PostgreSQL server
 pg_last_oid(PgSql\Result $result): string|int|false	Returns the last row's OID
 pg_lo_close(PgSql\Lob $lob): bool	Close a large object
-pg_lo_create(PgSql\Connection $connection = ?, mixed $object_id = ?): int	Create a large object
-pg_lo_create(mixed $object_id): int	Create a large object
+pg_lo_create(PgSql\Connection $connection = ?, string|int $oid = ?): string|int|false	Create a large object
+pg_lo_create(string|int $oid): string|int|false	Create a large object
 pg_lo_export(PgSql\Connection $connection = ?, int $oid, string $filename): bool	Export a large object to file
 pg_lo_import(PgSql\Connection $connection = ?, string $filename, int|string $oid = ?): int|string|false	Import a large object from file
 pg_lo_open(PgSql\Connection $connection, int $oid, string $mode): PgSql\Lob|false	Open a large object
 pg_lo_read_all(PgSql\Lob $lob): int	Reads an entire large object and send straight to browser
 pg_lo_read(PgSql\Lob $lob, int $length = 8192): string|false	Read a large object
 pg_lo_seek(PgSql\Lob $lob, int $offset, int $whence = SEEK_CUR): bool	Seeks position within a large object
-pg_lo_tell(PgSql\Lob $lob): int	Returns current seek position a of large object
+pg_lo_tell(PgSql\Lob $lob): int	Returns current seek position of a large object
 pg_lo_truncate(PgSql\Lob $lob, int $size): bool	Truncates a large object
 pg_lo_unlink(PgSql\Connection $connection, int $oid): bool	Delete a large object
 pg_lo_write(PgSql\Lob $lob, string $data, ?int $length = null): int|false	Write to a large object
@@ -6122,7 +6168,7 @@ posix_isatty(resource|int $file_descriptor): bool	Determine if a file descriptor
 posix_kill(int $process_id, int $signal): bool	Send a signal to a process
 posix_mkfifo(string $filename, int $permissions): bool	Create a fifo special file (a named pipe)
 posix_mknod(string $filename, int $flags, int $major = ?, int $minor = ?): bool	Create a special or ordinary file (POSIX.1)
-posix_pathconf(string $path, int $name): int|false	Returns the value of a configurable limit
+posix_pathconf(string $path, int $name): int|false	Returns a configurable limit or option for a path
 posix_setegid(int $group_id): bool	Set the effective GID of the current process
 posix_seteuid(int $user_id): bool	Set the effective UID of the current process
 posix_setgid(int $group_id): bool	Set the GID of the current process
@@ -6451,9 +6497,9 @@ recode()	Alias of recode_string
 Reflection::export(Reflector $reflector, bool $return = false): string	Exports
 Reflection::getModifierNames(int $modifiers): array	Gets modifier names
 ReflectionAttribute()	(new) Private constructor to disallow direct instantiation
->getArguments(): array	(ReflectionAttribute) Gets arguments passed to attribute
->getName(): string	(ReflectionAttribute) Gets attribute name
->getTarget(): int	(ReflectionAttribute) Returns the target of the attribute as bitmask
+>getArguments(): array	(ReflectionAttribute) Gets the arguments passed to the attribute
+>getName(): string	(ReflectionAttribute) Gets the name of the attribute
+>getTarget(): int	(ReflectionAttribute) Returns the target on which the attribute is declared
 >isRepeated(): bool	(ReflectionAttribute) Returns whether the attribute of this name has been repeated on a code element
 >newInstance(): object	(ReflectionAttribute) Instantiates the attribute class represented by this ReflectionAttribute class and arguments
 ReflectionClass(object|string $objectOrClass)	(new) Constructs a ReflectionClass
@@ -6518,7 +6564,7 @@ ReflectionClass::export(mixed $argument, bool $return = false): string	Exports a
 >newLazyProxy(callable $factory, int $options = ?): object	(ReflectionClass) Creates a new lazy proxy instance
 >resetAsLazyGhost(object $object, callable $initializer, int $options = ?): void	(ReflectionClass) Resets an object and marks it as lazy
 >resetAsLazyProxy(object $object, callable $factory, int $options = ?): void	(ReflectionClass) Resets an object and marks it as lazy
->setStaticPropertyValue(string $name, mixed $value): void	(ReflectionClass) Sets public static property value
+>setStaticPropertyValue(string $name, mixed $value): void	(ReflectionClass) Sets static property value
 >__toString(): string	(ReflectionClass) Returns the string representation of the ReflectionClass object
 ReflectionClassConstant(object|string $class, string $constant)	(new) Constructs a ReflectionClassConstant
 ReflectionClassConstant::export(mixed $class, string $name, bool $return = ?): string	Export
@@ -6687,6 +6733,7 @@ ReflectionProperty::export(mixed $class, string $name, bool $return = ?): string
 >getDocComment(): string|false	(ReflectionProperty) Gets the property doc comment
 >getHook(PropertyHookType $type): ?ReflectionMethod	(ReflectionProperty) Returns a reflection object for a specified hook
 >getHooks(): array	(ReflectionProperty) Returns an array of all hooks on this property
+>getMangledName(): string	(ReflectionProperty) Gets the mangled name of the property
 >getModifiers(): int	(ReflectionProperty) Gets the property modifiers
 >getName(): string	(ReflectionProperty) Gets property name
 >getRawValue(object $object): mixed	(ReflectionProperty) Returns the value of a property, bypassing a get hook if defined
@@ -6709,9 +6756,11 @@ ReflectionProperty::export(mixed $class, string $name, bool $return = ?): string
 >isProtected(): bool	(ReflectionProperty) Checks if property is protected
 >isProtectedSet(): bool	(ReflectionProperty) Checks whether the property is protected for writing
 >isPublic(): bool	(ReflectionProperty) Checks if property is public
+>isReadable(?string $scope, ?object $object = null): bool	(ReflectionProperty) Checks whether a property can be read from a given scope
 >isReadOnly(): bool	(ReflectionProperty) Checks if property is readonly
 >isStatic(): bool	(ReflectionProperty) Checks if property is static
 >isVirtual(): bool	(ReflectionProperty) Determines if a property is virtual
+>isWritable(?string $scope, ?object $object = null): bool	(ReflectionProperty) Checks whether a property can be written from a given scope
 >setAccessible(bool $accessible): void	(ReflectionProperty) Set property accessibility
 >setRawValue(object $object, mixed $value): void	(ReflectionProperty) Sets the value of a property, bypassing a set hook if defined
 >setRawValueWithoutLazyInitialization(object $object, mixed $value): void	(ReflectionProperty) Set raw property value without triggering lazy initialization
@@ -6870,7 +6919,7 @@ msg_send(SysvMessageQueue $queue, int $message_type, string|int|float|bool $mess
 msg_set_queue(SysvMessageQueue $queue, array $data): bool	Set information in the message queue data structure
 msg_stat_queue(SysvMessageQueue $queue): array|false	Returns information from the message queue data structure
 sem_acquire(SysvSemaphore $semaphore, bool $non_blocking = false): bool	Acquire a semaphore
-sem_get(int $key, int $max_acquire = 1, int $permissions = 0666, bool $auto_release = true): SysvSemaphore|false	Get a semaphore id
+sem_get(int $key, int $max_acquire = 1, int $permissions = 0666, bool $auto_release = true): SysvSemaphore|false	Get a System V semaphore
 sem_release(SysvSemaphore $semaphore): bool	Release a semaphore
 sem_remove(SysvSemaphore $semaphore): bool	Remove a semaphore
 shm_attach(int $key, ?int $size = null, int $permissions = 0666): SysvSharedMemory|false	Creates or open a shared memory segment
@@ -6902,7 +6951,7 @@ session_reset(): bool	Re-initialize session array with original values
 session_save_path(?string $path = null): string|false	Get and/or set the current session save path
 session_set_cookie_params(int $lifetime_or_options, ?string $path = null, ?string $domain = null, ?bool $secure = null, ?bool $httponly = null): bool	Set the session cookie parameters
 session_set_cookie_params(array $lifetime_or_options): bool	Set the session cookie parameters
-session_set_save_handler(callable $open, callable $close, callable $read, callable $write, callable $destroy, callable $gc, callable $create_sid = ?, callable $validate_sid = ?, callable $update_timestamp = ?): bool	Sets user-level session storage functions
+session_set_save_handler(callable $open, callable $close, callable $read, callable $write, callable $destroy, callable $gc, ?callable $create_sid = null, ?callable $validate_sid = null, ?callable $update_timestamp = null): bool	Sets user-level session storage functions
 session_set_save_handler(object $sessionhandler, bool $register_shutdown = true): bool	Sets user-level session storage functions
 session_start(array $options = []): bool	Start new or resume existing session
 session_status(): int	Returns the current session status
@@ -6914,6 +6963,7 @@ session_write_close(): bool	Write session data and end session
 >gc(int $max_lifetime): int|false	(SessionHandler) Cleanup old sessions
 >open(string $path, string $name): bool	(SessionHandler) Initialize session
 >read(string $id): string|false	(SessionHandler) Read session data
+>validateId(string $id): bool	(SessionHandler) Validate a session ID
 >write(string $id, string $data): bool	(SessionHandler) Write session data
 >close(): bool	(SessionHandlerInterface) Close the session
 >destroy(string $id): bool	(SessionHandlerInterface) Destroy a session
@@ -6924,7 +6974,7 @@ session_write_close(): bool	Write session data and end session
 >create_sid(): string	(SessionIdInterface) Create session ID
 >updateTimestamp(string $id, string $data): bool	(SessionUpdateTimestampHandlerInterface) Update timestamp
 >validateId(string $id): bool	(SessionUpdateTimestampHandlerInterface) Validate ID
-SessionHandler()	(new) SessionHandler is a special class that can be used to expose the current internal PHP session save handler by inheritance
+SessionHandler()	(new) When a plain instance of SessionHandler is set as the save handler using session_set_save_handler it will wrap the current save handlers
 SessionHandlerInterface()	(new) SessionHandlerInterface is an interface which defines the minimal prototype for creating a custom session handler
 SessionIdInterface()	(new) SessionIdInterface is an interface which defines optional methods for creating a custom session handler
 SessionUpdateTimestampHandlerInterface()	(new) SessionUpdateTimestampHandlerInterface is an interface which defines optional methods for creating a custom session handler
@@ -6969,11 +7019,15 @@ SimpleXMLElement(string $data, int $options = ?, bool $dataIsURL = false, string
 SimpleXMLIterator()	(new) The SimpleXMLIterator provides recursive iteration over all nodes of a SimpleXMLElement object
 snmp_get_quick_print(): bool	Fetches the current value of the NET-SNMP library's quick_print setting
 snmp_get_valueretrieval(): int	Return the method how the SNMP values will be returned
+snmp_init_mib(?string $mibdirs): void	Reset the MIB tree
 snmp_read_mib(string $filename): bool	Reads and parses a MIB file into the active MIB tree
-snmp_set_enum_print(bool $enable): true	Return all values that are enums with their enum value instead of the raw integer
+snmp_set_enum_print(bool $enable): true	Set the output format of enum values
+snmp_set_mib_option(Snmp\Mib $option, bool $enable): void	Set an option for parsing MIB files
 snmp_set_oid_numeric_print()	Alias of snmp_set_oid_output_format
-snmp_set_oid_output_format(int $format): true	Set the OID output format
+snmp_set_oid_output_format(Snmp\OidOutput|int $format): true	Set the OID output format
+snmp_set_output_option(Snmp\Output $option, bool $enable): void	Set an option for formatting the returned values
 snmp_set_quick_print(bool $enable): true	Set the value of $enable within the NET-SNMP library
+snmp_set_string_output_format(Snmp\StringOutput $format): void	Set the output format of string values
 snmp_set_valueretrieval(int $method): true	Specify the method how the SNMP values will be returned
 snmp2_get(string $hostname, string $community, array|string $object_id, int $timeout = -1, int $retries = -1): mixed	Fetch an SNMP object
 snmp2_getnext(string $hostname, string $community, array|string $object_id, int $timeout = -1, int $retries = -1): mixed	Fetch the SNMP object which follows the given object id
@@ -6998,7 +7052,9 @@ SNMP(int $version, string $hostname, string $community, int $timeout = -1, int $
 >getError(): string	(SNMP) Get last error message
 >getnext(array|string $objectId): mixed	(SNMP) Fetch an SNMP object which follows the given object id
 >set(array|string $objectId, array|string $type, array|string $value): bool	(SNMP) Set the value of an SNMP object
+>setOidOutputFormat(Snmp\OidOutput $format): bool	(SNMP) Set the OID output format of the session
 >setSecurity(string $securityLevel, string $authProtocol = "", string $authPassphrase = "", string $privacyProtocol = "", string $privacyPassphrase = "", string $contextName = "", string $contextEngineId = ""): bool	(SNMP) Configures security-related SNMPv3 session parameters
+>setStringOutputFormat(Snmp\StringOutput $format): bool	(SNMP) Set the output format of string values of the session
 >walk(array|string $objectId, bool $suffixAsKey = false, int $maxRepetitions = -1, int $nonRepeaters = -1): array|false	(SNMP) Fetch SNMP object subtree
 SNMPException()	(new) Represents an error raised by SNMP
 is_soap_fault(mixed $object): bool	Checks if a SOAP call has failed
@@ -7006,7 +7062,7 @@ use_soap_error_handler(bool $enable = true): bool	Set whether to use the SOAP er
 >__call(string $name, array $args): mixed	(SoapClient) Calls a SOAP function (deprecated)
 SoapClient(?string $wsdl, array $options = [])	(new) SoapClient constructor
 >__doRequest(string $request, string $location, string $action, int $version, bool $oneWay = false, ?string $uriParserClass = null): ?string	(SoapClient) Performs a SOAP request
->__getCookies(): array	(SoapClient) Get list of cookies
+>__getCookies(): array	(SoapClient) Get the cookies stored by the SOAP client
 >__getFunctions(): ?array	(SoapClient) Returns list of available SOAP functions
 >__getLastRequest(): ?string	(SoapClient) Returns last SOAP request
 >__getLastRequestHeaders(): ?string	(SoapClient) Returns the SOAP headers from the last request
@@ -7133,6 +7189,18 @@ sodium_crypto_generichash_update(string &$state, string $message): true	Add mess
 sodium_crypto_generichash(string $message, string $key = "", int $length = SODIUM_CRYPTO_GENERICHASH_BYTES): string	Get a hash of the message
 sodium_crypto_kdf_derive_from_key(int $subkey_length, int $subkey_id, string $context, string $key): string	Derive a subkey
 sodium_crypto_kdf_keygen(): string	Generate a random root key for the KDF interface
+sodium_crypto_kem_dec(string $ciphertext, string $secret_key): string	Decapsulate a shared secret with X-Wing
+sodium_crypto_kem_enc(string $public_key): array	Generate and encapsulate a shared secret with X-Wing
+sodium_crypto_kem_keypair(): string	Randomly generate an X-Wing key pair
+sodium_crypto_kem_mlkem768_dec(string $ciphertext, string $secret_key): string	Decapsulate a shared secret with ML-KEM768
+sodium_crypto_kem_mlkem768_enc(string $public_key): array	Generate and encapsulate a shared secret with ML-KEM768
+sodium_crypto_kem_mlkem768_keypair(): string	Randomly generate an ML-KEM768 key pair
+sodium_crypto_kem_mlkem768_publickey(string $key_pair): string	Extract the public key from an ML-KEM768 key pair
+sodium_crypto_kem_mlkem768_secretkey(string $key_pair): string	Extract the secret key from an ML-KEM768 key pair
+sodium_crypto_kem_mlkem768_seed_keypair(string $seed): string	Deterministically derive an ML-KEM768 key pair from a seed
+sodium_crypto_kem_publickey(string $key_pair): string	Extract the public key from an X-Wing key pair
+sodium_crypto_kem_secretkey(string $key_pair): string	Extract the secret key from an X-Wing key pair
+sodium_crypto_kem_seed_keypair(string $seed): string	Deterministically derive an X-Wing key pair from a seed
 sodium_crypto_kx_client_session_keys(string $client_key_pair, string $server_key): array	Calculate the client-side session keys.
 sodium_crypto_kx_keypair(): string	Creates a new sodium keypair
 sodium_crypto_kx_publickey(string $key_pair): string	Extract the public key from a crypto_kx keypair
@@ -7397,7 +7465,7 @@ SolrQuery(string $q = ?)	(new) Constructor
 >getHighlightMaxAlternateFieldLength(string $field_override = ?): int	(SolrQuery) Returns the maximum number of characters of the field to return
 >getHighlightMaxAnalyzedChars(): int	(SolrQuery) Returns the maximum number of characters into a document to look for suitable snippets
 >getHighlightMergeContiguous(string $field_override = ?): bool	(SolrQuery) Returns whether or not the collapse contiguous fragments into a single fragment
->getHighlightQuery(): string	(SolrQuery) return the highlightquery (hl.q)
+>getHighlightQuery(): ?string	(SolrQuery) Return the highlight query
 >getHighlightRegexMaxAnalyzedChars(): int	(SolrQuery) Returns the maximum number of characters from a field when using the regex fragmenter
 >getHighlightRegexPattern(): string	(SolrQuery) Returns the regular expression for fragmenting
 >getHighlightRegexSlop(): float	(SolrQuery) Returns the deviation factor from the ideal fragment size
@@ -7488,7 +7556,7 @@ SolrQuery(string $q = ?)	(new) Constructor
 >setHighlightMaxAlternateFieldLength(int $fieldLength, string $field_override = ?): SolrQuery	(SolrQuery) Sets the maximum number of characters of the field to return
 >setHighlightMaxAnalyzedChars(int $value): SolrQuery	(SolrQuery) Specifies the number of characters into a document to look for suitable snippets
 >setHighlightMergeContiguous(bool $flag, string $field_override = ?): SolrQuery	(SolrQuery) Whether or not to collapse contiguous fragments into a single fragment
->setHighlightQuery(string $q): SolrQuery	(SolrQuery) A query designated for highlighting (hl.q)
+>setHighlightQuery(string $q): SolrQuery	(SolrQuery) A query designated for highlighting
 >setHighlightRegexMaxAnalyzedChars(int $maxAnalyzedChars): SolrQuery	(SolrQuery) Specify the maximum number of characters to analyze
 >setHighlightRegexPattern(string $value): SolrQuery	(SolrQuery) Specify the regular expression for fragmenting
 >setHighlightRegexSlop(float $factor): SolrQuery	(SolrQuery) Sets the factor by which the regex fragmenter can stray from the ideal fragment size
@@ -7608,19 +7676,19 @@ ArrayObject(array|object $array = [], int $flags = ?, string $iteratorClass = Ar
 >uksort(callable $callback): true	(ArrayObject) Sort the entries by keys using a user-defined comparison function
 >unserialize(string $data): void	(ArrayObject) Unserialize an ArrayObject
 CachingIterator(Iterator $iterator, int $flags = CachingIterator::CALL_TOSTRING)	(new) Construct a new CachingIterator object for the iterator
->count(): int	(CachingIterator) The number of elements in the iterator
+>count(): int	(CachingIterator) Return the number of elements in the cache
 >current(): mixed	(CachingIterator) Return the current element
 >getCache(): array	(CachingIterator) Retrieve the contents of the cache
 >getFlags(): int	(CachingIterator) Get flags used
 >hasNext(): bool	(CachingIterator) Check whether the inner iterator has a valid next element
->key(): scalar	(CachingIterator) Return the key for the current element
+>key(): mixed	(CachingIterator) Return the key for the current element
 >next(): void	(CachingIterator) Move the iterator forward
->offsetExists(string $key): bool	(CachingIterator) The offsetExists purpose
->offsetGet(string $key): mixed	(CachingIterator) The offsetGet purpose
->offsetSet(string $key, mixed $value): void	(CachingIterator) The offsetSet purpose
->offsetUnset(string $key): void	(CachingIterator) The offsetUnset purpose
+>offsetExists(string $key): bool	(CachingIterator) Check whether an element exists in the cache
+>offsetGet(string $key): mixed	(CachingIterator) Return an element from the cache
+>offsetSet(string $key, mixed $value): void	(CachingIterator) Set an element in the cache
+>offsetUnset(string $key): void	(CachingIterator) Remove an element from the cache
 >rewind(): void	(CachingIterator) Rewind the iterator
->setFlags(int $flags): void	(CachingIterator) The setFlags purpose
+>setFlags(int $flags): void	(CachingIterator) Set the flags for the CachingIterator object
 >__toString(): string	(CachingIterator) Return the string representation of the current element
 >valid(): bool	(CachingIterator) Check whether the current element is valid
 >accept(): bool	(CallbackFilterIterator) Calls the callback with the current value, the current key and the inner iterator as arguments
@@ -7637,10 +7705,10 @@ DirectoryIterator(string $directory)	(new) Constructs a new directory iterator f
 >seek(int $offset): void	(DirectoryIterator) Seek to a DirectoryIterator item
 >__toString(): string	(DirectoryIterator) Get file name as a string
 >valid(): bool	(DirectoryIterator) Check whether current DirectoryIterator position is a valid file
->current(): never	(EmptyIterator) The current() method
->key(): never	(EmptyIterator) The key() method
->next(): void	(EmptyIterator) The next() method
->rewind(): void	(EmptyIterator) The rewind() method
+>current(): never	(EmptyIterator) Return the current element
+>key(): never	(EmptyIterator) Return the key of the current element
+>next(): void	(EmptyIterator) Advance to the next element
+>rewind(): void	(EmptyIterator) Rewind to the first element
 >valid(): false	(EmptyIterator) Checks whether the current element is valid
 FilesystemIterator(string $directory, int $flags = FilesystemIterator::KEY_AS_PATHNAME | FilesystemIterator::CURRENT_AS_FILEINFO | FilesystemIterator::SKIP_DOTS)	(new) Constructs a new filesystem iterator
 >current(): string|SplFileInfo|FilesystemIterator	(FilesystemIterator) The current file
@@ -7662,12 +7730,12 @@ class_uses(object|string $object_or_class, bool $autoload = true): array|false	R
 iterator_apply(Traversable $iterator, callable $callback, ?array $args = null): int	Call a function for every element in an iterator
 iterator_count(Traversable|array $iterator): int	Count the elements in an iterator
 iterator_to_array(Traversable|array $iterator, bool $preserve_keys = true): array	Copy the iterator into an array
-spl_autoload_call(string $class): void	Try all registered __autoload() functions to load the requested class
+spl_autoload_call(string $class): void	Try all registered autoloaders to load the requested class
 spl_autoload_extensions(?string $file_extensions = null): string	Register and return default file extensions for spl_autoload
-spl_autoload_functions(): array	Return all registered __autoload() functions
-spl_autoload_register(?callable $callback = null, bool $throw = true, bool $prepend = false): bool	Register given function as __autoload() implementation
-spl_autoload_unregister(callable $callback): bool	Unregister given function as __autoload() implementation
-spl_autoload(string $class, ?string $file_extensions = null): void	Default implementation for __autoload()
+spl_autoload_functions(): array	Return all registered autoloaders
+spl_autoload_register(?callable $callback = null, bool $throw = true, bool $prepend = false): bool	Register given function as autoloader
+spl_autoload_unregister(callable $callback): bool	Unregister given function as autoloader
+spl_autoload(string $class, ?string $file_extensions = null): void	Default implementation for autoloading
 spl_classes(): array	Return available SPL classes
 spl_object_hash(object $object): string	Return hash id for given object
 spl_object_id(object $object): int	Return the integer object handle for given object
@@ -7694,10 +7762,10 @@ LimitIterator(Iterator $iterator, int $offset = ?, int $limit = -1)	(new) Constr
 MultipleIterator(int $flags = MultipleIterator::MIT_NEED_ALL | MultipleIterator::MIT_KEYS_NUMERIC)	(new) Constructs a new MultipleIterator
 >containsIterator(Iterator $iterator): bool	(MultipleIterator) Checks if an iterator is attached
 >countIterators(): int	(MultipleIterator) Gets the number of attached iterator instances
->current(): array	(MultipleIterator) Gets the registered iterator instances
+>current(): array	(MultipleIterator) Gets the current elements of the attached iterators
 >detachIterator(Iterator $iterator): void	(MultipleIterator) Detaches an iterator
 >getFlags(): int	(MultipleIterator) Gets the flag information
->key(): array	(MultipleIterator) Gets the registered iterator instances
+>key(): array	(MultipleIterator) Gets the keys of the attached iterators
 >next(): void	(MultipleIterator) Moves all attached iterator instances forward
 >rewind(): void	(MultipleIterator) Rewinds all attached iterator instances
 >setFlags(int $flags): void	(MultipleIterator) Sets flags
@@ -7986,10 +8054,12 @@ SQLite3(string $filename, int $flags = SQLITE3_OPEN_READWRITE | SQLITE3_OPEN_CRE
 >createCollation(string $name, callable $callback): bool	(SQLite3) Registers a PHP function for use as an SQL collating function
 >createFunction(string $name, callable $callback, int $argCount = -1, int $flags = ?): bool	(SQLite3) Registers a PHP function for use as an SQL scalar function
 >enableExceptions(bool $enable = false): bool	(SQLite3) Enable throwing exceptions
+>enableExtendedResultCodes(bool $enable = true): bool	(SQLite3) Enables or disables the use of extended result codes
 SQLite3::escapeString(string $string): string	Returns a string that has been properly escaped
 >exec(string $query): bool	(SQLite3) Executes a result-less query against a given database
 >lastErrorCode(): int	(SQLite3) Returns the numeric result code of the most recent failed SQLite request
 >lastErrorMsg(): string	(SQLite3) Returns English text describing the most recent failed SQLite request
+>lastExtendedErrorCode(): int	(SQLite3) Returns the numeric extended result code of the most recent failed SQLite request
 >lastInsertRowID(): int	(SQLite3) Returns the row ID of the most recent INSERT into the database
 >loadExtension(string $name): bool	(SQLite3) Attempts to load an SQLite extension library
 >open(string $filename, int $flags = SQLITE3_OPEN_READWRITE | SQLITE3_OPEN_CREATE, string $encryptionKey = ""): void	(SQLite3) Opens an SQLite database
@@ -8008,14 +8078,17 @@ SQLite3Result()	(new) Constructs an SQLite3Result
 >reset(): bool	(SQLite3Result) Resets the result set back to the first row
 >bindParam(string|int $param, mixed &$var, int $type = SQLITE3_TEXT): bool	(SQLite3Stmt) Binds a parameter to a statement variable
 >bindValue(string|int $param, mixed $value, int $type = SQLITE3_TEXT): bool	(SQLite3Stmt) Binds the value of a parameter to a statement variable
+>busy(): bool	(SQLite3Stmt) Returns whether the statement has been fetched but not yet completed
 >clear(): bool	(SQLite3Stmt) Clears all current bound parameters
 >close(): true	(SQLite3Stmt) Closes the prepared statement
 SQLite3Stmt(SQLite3 $sqlite3, string $query)	(new) Constructs an SQLite3Stmt object
 >execute(): SQLite3Result|false	(SQLite3Stmt) Executes a prepared statement and returns a result set object
+>explain(): int	(SQLite3Stmt) Returns the explain mode of the statement
 >getSQL(bool $expand = false): string|false	(SQLite3Stmt) Get the SQL of the statement
 >paramCount(): int	(SQLite3Stmt) Returns the number of parameters within the prepared statement
 >readOnly(): bool	(SQLite3Stmt) Returns whether a statement is definitely read only
 >reset(): bool	(SQLite3Stmt) Resets the prepared statement
+>setExplain(int $mode): bool	(SQLite3Stmt) Changes the explain mode of the statement
 SQLite3Exception()	(new) Represents a SQLite3 specific exception
 sqlsrv_begin_transaction(resource $conn): bool	Begins a database transaction
 sqlsrv_cancel(resource $stmt): bool	Cancels a statement
@@ -8059,6 +8132,8 @@ ssh2_fetch_stream(resource $channel, int $streamid): resource	Fetch an extended 
 ssh2_fingerprint(resource $session, int $flags = SSH2_FINGERPRINT_MD5 | SSH2_FINGERPRINT_HEX): string	Retrieve fingerprint of remote server
 ssh2_forward_accept(resource $listener): resource|false	Accept a connection created by a listener
 ssh2_forward_listen(resource $session, int $port, string $host = ?, int $max_connections = 16): resource|false	Bind a port on the remote server and listen for connections
+ssh2_keepalive_config(resource $session, bool $want_reply, int $interval): void	Configure how often keepalive messages should be sent
+ssh2_keepalive_send(resource $session): int|false	Send a keepalive message
 ssh2_methods_negotiated(resource $session): array	Return list of negotiated methods
 ssh2_poll(array &$desc, int $timeout = 30): int	Poll the channels/listeners/streams for events
 ssh2_publickey_add(resource $pkey, string $algoname, string $blob, bool $overwrite = false, array $attributes = ?): bool	Add an authorized publickey
@@ -8068,6 +8143,8 @@ ssh2_publickey_remove(resource $pkey, string $algoname, string $blob): bool	Remo
 ssh2_scp_recv(resource $session, string $remote_file, string $local_file): bool	Request a file via SCP
 ssh2_scp_send(resource $session, string $local_file, string $remote_file, int $create_mode = 0644): bool	Send a file via SCP
 ssh2_send_eof(resource $channel): bool	Send EOF to stream
+ssh2_send_signal(resource $channel, string $signal): bool	Send a signal to a remote process
+ssh2_set_timeout(resource $session, int $seconds, int $microseconds = ?): void	Set the timeout for blocking operations on a session
 ssh2_sftp_chmod(resource $sftp, string $filename, int $mode): bool	Changes file mode
 ssh2_sftp_lstat(resource $sftp, string $path): array|false	Stat a symbolic link
 ssh2_sftp_mkdir(resource $sftp, string $dirname, int $mode = 0777, bool $recursive = false): bool	Create a directory
@@ -8079,6 +8156,7 @@ ssh2_sftp_stat(resource $sftp, string $path): array|false	Stat a file on a remot
 ssh2_sftp_symlink(resource $sftp, string $target, string $link): bool	Create a symlink
 ssh2_sftp_unlink(resource $sftp, string $filename): bool	Delete a file
 ssh2_sftp(resource $session): resource|false	Initialize SFTP subsystem
+ssh2_shell_resize(resource $channel, int $width, int $height, int $width_px = ?, int $height_px = ?): bool	Change the dimensions of a channel's pseudo-terminal
 ssh2_shell(resource $session, string $termtype = "vanilla", ?array $env = null, int $width = 80, int $height = 25, int $width_height_type = SSH2_TERM_UNIT_CHARS): resource|false	Request an interactive shell
 ssh2_tunnel(resource $session, string $host, int $port): resource	Open a tunnel through a remote server
 stats_absolute_deviation(array $a): float	Returns the absolute deviation of an array of values
@@ -8188,15 +8266,16 @@ stream_bucket_append(resource $brigade, StreamBucket $bucket): void	Append bucke
 stream_bucket_make_writeable(resource $brigade): ?StreamBucket	Returns a bucket object from the brigade to operate on
 stream_bucket_new(resource $stream, string $buffer): StreamBucket	Create a new bucket for use on the current stream
 stream_bucket_prepend(resource $brigade, StreamBucket $bucket): void	Prepend bucket to brigade
+stream_clear_errors(): void	Discards the stored stream errors
 stream_context_create(?array $options = null, ?array $params = null): resource	Creates a stream context
 stream_context_get_default(?array $options = null): resource	Retrieve the default stream context
 stream_context_get_options(resource $stream_or_context): array	Retrieve options for a stream/wrapper/context
 stream_context_get_params(resource $context): array	Retrieves parameters from a context
 stream_context_set_default(array $options): resource	Set the default stream context
-stream_context_set_option(resource $stream_or_context, string $wrapper, string $option_name, mixed $value): bool	Sets an option for a stream/wrapper/context
+stream_context_set_option(resource $context, string $wrapper, string $option_name, mixed $value): true	Sets an option for a stream/wrapper/context
 stream_context_set_options(resource $context, array $options): true	Sets options on the specified context
 stream_context_set_params(resource $context, array $params): true	Set parameters for a stream/wrapper/context
-stream_copy_to_stream(resource $from, resource $to, ?int $length = null, int $offset = ?): int|false	Copies data from one stream to another
+stream_copy_to_stream(resource $from, resource $to, ?int $length = null, int $offset = ?, ?resource $context = null): int|false	Copies data from one stream to another
 stream_filter_append(resource $stream, string $filter_name, int $mode = ?, mixed $params = ?): resource	Attach a filter to a stream
 stream_filter_prepend(resource $stream, string $filter_name, int $mode = ?, mixed $params = ?): resource	Attach a filter to a stream
 stream_filter_register(string $filter_name, string $class): bool	Register a user defined stream filter
@@ -8207,12 +8286,13 @@ stream_get_line(resource $stream, int $length, string $ending = ""): string|fals
 stream_get_meta_data(resource $stream): array	Retrieves header/meta data from streams/file pointers
 stream_get_transports(): array	Retrieve list of registered socket transports
 stream_get_wrappers(): array	Retrieve list of registered streams
-stream_is_local(resource|string $stream): bool	Checks if a stream is a local stream
+stream_is_local(resource|string $stream, ?resource $context = null): bool	Checks if a stream is a local stream
 stream_isatty(resource $stream): bool	Check if a stream is a TTY
+stream_last_errors(): array	Returns the stored errors of the most recent stream operation
 (int $notification_code, int $severity, ?string $message, int $message_code, int $bytes_transferred, int $bytes_max): void	A callback function for the notification context parameter
 stream_register_wrapper()	Alias of stream_wrapper_register
 stream_resolve_include_path(string $filename): string|false	Resolve filename against the include path
-stream_select(?array &$read, ?array &$write, ?array &$except, ?int $seconds, ?int $microseconds = null): int|false	Runs the equivalent of the select() system call on the given arrays of streams with a timeout specified by seconds and microseconds
+stream_select(?array &$read, ?array &$write, ?array &$except, ?int $seconds, ?int $microseconds = null, ?resource $context = null): int|false	Runs the equivalent of the select() system call on the given arrays of streams with a timeout specified by seconds and microseconds
 stream_set_blocking(resource $stream, bool $enable): bool	Set blocking/non-blocking mode on a stream
 stream_set_chunk_size(resource $stream, int $size): int	Set the stream chunk size
 stream_set_read_buffer(resource $stream, int $size): int	Set read file buffering on the given stream
@@ -8222,7 +8302,7 @@ stream_socket_accept(resource $socket, ?float $timeout = null, string &$peer_nam
 stream_socket_client(string $address, int &$error_code = null, string &$error_message = null, ?float $timeout = null, int $flags = STREAM_CLIENT_CONNECT, ?resource $context = null): resource|false	Open Internet or Unix domain socket connection
 stream_socket_enable_crypto(resource $stream, bool $enable, ?int $crypto_method = null, ?resource $session_stream = null): int|bool	Turns encryption on/off on an already connected socket
 stream_socket_get_name(resource $socket, bool $remote): string|false	Retrieve the name of the local or remote sockets
-stream_socket_pair(int $domain, int $type, int $protocol): array|false	Creates a pair of connected, indistinguishable socket streams
+stream_socket_pair(int $domain, int $type, int $protocol, ?resource $context = null): array|false	Creates a pair of connected, indistinguishable socket streams
 stream_socket_recvfrom(resource $socket, int $length, int $flags = ?, ?string &$address = null): string|false	Receives data from a socket, connected or not
 stream_socket_sendto(resource $socket, string $data, int $flags = ?, string $address = ""): int|false	Sends a message to a socket, whether it is connected or not
 stream_socket_server(string $address, int &$error_code = null, string &$error_message = null, int $flags = STREAM_SERVER_BIND | STREAM_SERVER_LISTEN, ?resource $context = null): resource|false	Create an Internet or Unix domain server socket
@@ -8234,6 +8314,7 @@ stream_wrapper_unregister(string $protocol): bool	Unregister a URL wrapper
 >filter(resource $in, resource $out, int &$consumed, bool $closing): int	(php_user_filter) Called when applying the filter
 >onClose(): void	(php_user_filter) Called when closing the filter
 >onCreate(): bool	(php_user_filter) Called when creating the filter
+>getErrors(): array	(StreamException) Returns the errors of the failed stream operation
 streamWrapper()	(new) Constructs a new stream wrapper
 >dir_closedir(): bool	(streamWrapper) Close directory handle
 >dir_opendir(string $path, int $options): bool	(streamWrapper) Open directory handle
@@ -8260,6 +8341,8 @@ streamWrapper()	(new) Constructs a new stream wrapper
 >url_stat(string $path, int $flags): array|false	(streamWrapper) Retrieve information about a file
 php_user_filter()	(new) Children of this class are passed to stream_filter_register
 StreamBucket()	(new) A stream bucket is a chunk of a stream which can be extracted from bucket brigades
+StreamError()	(new) A StreamError object describes a single error reported by a stream operation
+StreamException()	(new) A StreamException is thrown when a stream operation reports a terminating error and the $error_mode stream context option is set to StreamErrorMode::Exception
 addcslashes(string $string, string $characters): string	Quote string with slashes in a C style
 addslashes(string $string): string	Quote string with slashes
 bin2hex(string $string): string	Convert binary data into hexadecimal representation
@@ -8290,7 +8373,7 @@ join()	Alias of implode
 lcfirst(string $string): string	Make a string's first character lowercase
 levenshtein(string $string1, string $string2, int $insertion_cost = 1, int $replacement_cost = 1, int $deletion_cost = 1): int	Calculate Levenshtein distance between two strings
 localeconv(): array	Get numeric formatting information
-ltrim(string $string, string $characters = " \n\r\t\v\x00"): string	Strip whitespace (or other characters) from the beginning of a string
+ltrim(string $string, string $characters = " \f\n\r\t\v\x00"): string	Strip whitespace (or other characters) from the beginning of a string
 md5_file(string $filename, bool $binary = false): string|false	Calculates the md5 hash of a given file
 md5(string $string, bool $binary = false): string	Calculate the md5 hash of a string
 metaphone(string $string, int $max_phonemes = ?): string	Calculate the metaphone key of a string
@@ -8305,7 +8388,7 @@ printf(string $format, mixed ...$values): int	Output a formatted string
 quoted_printable_decode(string $string): string	Convert a quoted-printable string to an 8 bit string
 quoted_printable_encode(string $string): string	Convert a 8 bit string to a quoted-printable string
 quotemeta(string $string): string	Quote meta characters
-rtrim(string $string, string $characters = " \n\r\t\v\x00"): string	Strip whitespace (or other characters) from the end of a string
+rtrim(string $string, string $characters = " \f\n\r\t\v\x00"): string	Strip whitespace (or other characters) from the end of a string
 setlocale(int $category, ?string $locales, string ...$rest): string|false	Set locale information
 setlocale(int $category, array $locale_array): string|false	Set locale information
 sha1_file(string $filename, bool $binary = false): string|false	Calculate the sha1 hash of a file
@@ -8361,7 +8444,7 @@ substr_compare(string $haystack, string $needle, int $offset, ?int $length = nul
 substr_count(string $haystack, string $needle, int $offset = ?, ?int $length = null): int	Count the number of substring occurrences
 substr_replace(array|string $string, array|string $replace, array|int $offset, array|int|null $length = null): string|array	Replace text within a portion of a string
 substr(string $string, int $offset, ?int $length = null): string	Return part of a string
-trim(string $string, string $characters = " \n\r\t\v\x00"): string	Strip whitespace (or other characters) from the beginning and end of a string
+trim(string $string, string $characters = " \f\n\r\t\v\x00"): string	Strip whitespace (or other characters) from the beginning and end of a string
 ucfirst(string $string): string	Make a string's first character uppercase
 ucwords(string $string, string $separators = " \t\r\n\f\v"): string	Uppercase the first character of each word in a string
 utf8_decode(string $string): string	Converts a string from UTF-8 to ISO-8859-1, replacing invalid or unrepresentable characters
@@ -8564,13 +8647,15 @@ Swoole\Coroutine\MySQL()	(new) Description
 >query(): ReturnType	(Swoole\Coroutine\MySQL) Description
 >recv(): ReturnType	(Swoole\Coroutine\MySQL) Description
 >setDefer(): ReturnType	(Swoole\Coroutine\MySQL) Description
-Swoole\Event::add(int $fd, callable $read_callback, callable $write_callback = ?, string $events = ?): bool	Add new callback functions of a socket into the EventLoop.
-Swoole\Event::defer(mixed $callback): void	Add a callback function to the next event loop.
-Swoole\Event::del(string $fd): bool	Remove all event callback functions of a socket.
-Swoole\Event::exit(): void	Exit the eventloop, only available at client side.
-Swoole\Event::set(int $fd, string $read_callback = ?, string $write_callback = ?, string $events = ?): bool	Update the event callback functions of a socket.
-Swoole\Event::wait(): void	Description
-Swoole\Event::write(string $fd, string $data): void	Write data to the socket.
+Swoole\Event::add(mixed $sock, callable $read_callback, callable $write_callback = ?, int $flags = ?): bool	Add a socket to the underlying reactor event listener
+Swoole\Event::cycle(callable $callback, bool $before = false): bool	Define a function to execute at the end of each event loop iteration
+Swoole\Event::defer(callable $callback_function): void	Execute a function at the start of the next event loop
+Swoole\Event::del(mixed $sock): bool	Remove a socket from reactor event listener
+Swoole\Event::dispatch(): void	Perform a single event loop iteration
+Swoole\Event::isset(mixed $fd, int $events = SWOOLE_EVENT_READ | SWOOLE_EVENT_WRITE): bool	Check if a socket is being monitored in the event loop
+Swoole\Event::set(mixed $sock, callable $read_callback, callable $write_callback = ?, int $flags = ?): bool	Modify event listener callbacks and mask
+Swoole\Event::wait(): void	Start event loop
+Swoole\Event::write(mixed $fd, mixed $data): bool	Write data to socket asynchronously
 >addFile(string $path, string $name, string $type = ?, string $filename = ?, string $offset = ?): void	(Swoole\Http\Client) Add a file to the post form.
 >close(): void	(Swoole\Http\Client) Close the http connection.
 Swoole\Http\Client(string $host, string $port = ?, bool $ssl = ?)	(new) Construct the async HTTP client.
@@ -8702,10 +8787,15 @@ Swoole\Table(int $table_size)	(new) Construct a Swoole memory table with fixed s
 >rewind(): void	(Swoole\Table) Rewind the iterator.
 >set(string $key, array $value): bool	(Swoole\Table) Update a row of the table by $key.
 >valid(): bool	(Swoole\Table) Check if the current row is valid.
-Swoole\Timer::after(int $after_time_ms, callable $callback): void	Trigger a callback function after a period of time.
-Swoole\Timer::clear(int $timer_id): void	Delete a timer by timer ID.
+Swoole\Timer::after(int $ms, callable $callback, mixed ...$params): int|false	Execute a function after a specified time
+Swoole\Timer::clear(int $timer_id): bool	Delete a timer by ID
+Swoole\Timer::clearAll(): bool	Clear all timers in the current process.
 Swoole\Timer::exists(int $timer_id): bool	Check if a timer is existed.
-Swoole\Timer::tick(int $interval_ms, callable $callback, string $param = ?): void	Repeats a given function at every given time-interval.
+Swoole\Timer::info(int $timer_id): ?array	Get information about a timer.
+Swoole\Timer::list(): Swoole\Timer\Iterator	Get an iterator over the timers of the current process
+Swoole\Timer::set(array $settings): void	Set timer-related parameters
+Swoole\Timer::stats(): array	Get timer statistics.
+Swoole\Timer::tick(int $ms, callable $callback, mixed ...$params): int|false	Set a repeating interval timer
 >exist(int $fd): bool	(Swoole\WebSocket\Server) Check if the file descriptor exists.
 >on(string $event_name, callable $callback): ReturnType	(Swoole\WebSocket\Server) Register event callback function
 Swoole\WebSocket\Server::pack(string $data, string $opcode = ?, string $finish = ?, string $mask = ?): binary	Get a pack of binary data to send in a single frame.
@@ -8715,7 +8805,7 @@ Swoole\Async()	(new)
 Swoole\Connection\Iterator()	(new) 
 Swoole\Coroutine\MySQL\Exception()	(new) 
 Swoole\Coroutine()	(new) 
-Swoole\Event()	(new) 
+Swoole\Event()	(new) The Swoole extension provides low-level interfaces to directly manipulate the underlying epoll/kqueue/poll/select event loop
 Swoole\Exception()	(new) 
 Swoole\Http\Request()	(new) 
 Swoole\Http\Response()	(new) 
@@ -8726,7 +8816,7 @@ Swoole\MySQL\Exception()	(new)
 Swoole\Redis\Server()	(new) 
 Swoole\Runtime()	(new) Swoole\Runtime provides coroutine support for various PHP functions through hook mechanism, allowing synchronous code to work asynchronously in coroutine environment
 Swoole\Serialize()	(new) 
-Swoole\Timer()	(new) 
+Swoole\Timer()	(new) The underlying system does not support timers with a delay of 0; values below 1 millisecond emit an E_WARNING and the call fails
 Swoole\WebSocket\Frame()	(new) 
 Swoole\WebSocket\Server()	(new) 
 SyncEvent(string $name = ?, bool $manual = false, bool $prefire = false)	(new) Constructs a new SyncEvent object
@@ -8749,9 +8839,9 @@ SyncSharedMemory(string $name, int $size)	(new) Constructs a new SyncSharedMemor
 >read(int $start = ?, int $length = ?)	(SyncSharedMemory) Copy data from named shared memory
 >size(): int	(SyncSharedMemory) Returns the size of the named shared memory
 >write(string $string = ?, int $start = ?)	(SyncSharedMemory) Copy data to named shared memory
-is_tainted(string $string): bool	Checks whether a string is tainted
-taint(string &$string, string ...$strings): bool	Taint a string
-untaint(string &$string, string ...$strings): bool	Untaint strings
+is_tainted(string $string): bool	Check whether a string is tainted
+taint(string &$string, string &...$strings): bool	Mark strings as tainted
+untaint(string &$string, string &...$strings): bool	Remove the taint mark from strings
 tcpwrap_check(string $daemon, string $address, string $user = ?, bool $nodns = false): bool	Performs a tcpwrap check
 ob_tidyhandler(string $input, int $mode = ?): string	ob_start callback function to repair the buffer
 tidy_access_count(tidy $tidy): int	Returns the Number of Tidy accessibility warnings encountered for specified document
@@ -9340,7 +9430,7 @@ Uri\Rfc3986\Uri(string $uri, ?Uri\Rfc3986\Uri $baseUrl = null)	(new) Construct t
 >getUserInfo(): ?string	(Uri\Rfc3986\Uri) Retrieve the normalized userinfo component
 >getUsername(): ?string	(Uri\Rfc3986\Uri) Retrieve the normalized username
 Uri\Rfc3986\Uri::parse(string $uri, ?Uri\Rfc3986\Uri $baseUrl = null): ?static	Parse a URI
->resolve(string $uri): static	(Uri\Rfc3986\Uri) Resolve a URI with the current object as the base URL
+>resolve(string $uri): static	(Uri\Rfc3986\Uri) Resolve a URI with the current object as the base URI
 >__serialize(): array	(Uri\Rfc3986\Uri) Serialize the Uri object
 >toRawString(): string	(Uri\Rfc3986\Uri) Recompose the raw URI
 >toString(): string	(Uri\Rfc3986\Uri) Recompose the normalized URI
@@ -9370,7 +9460,7 @@ Uri\WhatWg\Url::parse(string $uri, ?Uri\WhatWg\Url $baseUrl = null, array &$erro
 >__serialize(): array	(Uri\WhatWg\Url) Serialize the Url object
 >toAsciiString(): string	(Uri\WhatWg\Url) Recompose the URL as an ASCII string
 >toUnicodeString(): string	(Uri\WhatWg\Url) Recompose the URL as a Unicode string
->__unserialize(array $data): void	(Uri\WhatWg\Url) Deserialize the data parameter into a Url object
+>__unserialize(array $data): void	(Uri\WhatWg\Url) Deserialize the array from the data parameter into a Url object
 >withFragment(?string $fragment): static	(Uri\WhatWg\Url) Modify the fragment component
 >withHost(?string $host): static	(Uri\WhatWg\Url) Modify the host component
 >withPassword(?string $password): static	(Uri\WhatWg\Url) Modify the password component
@@ -9767,310 +9857,308 @@ XSLTProcessor()	(new) Creates a new XSLTProcessor object
 >transformToDoc(object $document, ?string $returnClass = null): object|false	(XSLTProcessor) Transform to a document
 >transformToUri(object $document, string $uri): int	(XSLTProcessor) Transform to URI
 >transformToXml(object $document): string|null|false	(XSLTProcessor) Transform to XML
->add(string $keys, mixed $value, int $ttl = ?): bool	(Yac) Store into cache
->add(array $key_vals): bool	(Yac) Store into cache
+>add(string|array $key, mixed $value, int $ttl = ?): bool	(Yac) Store a value without overwriting an existing one
+>add(array $values, int $ttl = ?): bool	(Yac) Store a value without overwriting an existing one
 Yac(string $prefix = "")	(new) Constructor
->delete(string|array $keys, int $ttl = ?): bool	(Yac) Remove items from cache
->dump(int $num): mixed	(Yac) Dump cache
+>delete(string|array $key, int $delay = ?): bool	(Yac) Remove items from cache
+>dump(int $limit = 100, int $offset = ?): array	(Yac) Dump cache entries for inspection
 >flush(): bool	(Yac) Flush the cache
->get(string|array $key, int &$cas = null): mixed	(Yac) Retrieve values from cache
->__get(string $key): mixed	(Yac) Getter
+>get(string|array $key, mixed $default = null): mixed	(Yac) Retrieve values from cache
+>__get(string $key): mixed	(Yac) Retrieve a value using property syntax
 >info(): array	(Yac) Status of cache
->set(string $keys, mixed $value, int $ttl = ?): bool	(Yac) Store into cache
->add(array $key_vals): bool	(Yac) Store into cache
->__set(string $keys, mixed $value): mixed	(Yac) Setter
-Yaconf::get(string $name, mixed $default_value = NULL): mixed	Retrieve a item
-Yaconf::has(string $name): bool	Determine if a item exists
+>set(string|array $key, mixed $value, int $ttl = ?): bool	(Yac) Store a value into the cache
+>set(array $values, int $ttl = ?): bool	(Yac) Store a value into the cache
+>__set(string $key, mixed $value): mixed	(Yac) Store a value using property syntax
+Yaconf::__debug_info(string $name): ?array	Inspect how a configuration value is stored
+Yaconf::get(string $name, mixed $default = null): mixed	Retrieve a configuration value by name
+Yaconf::has(string $name): bool	Check whether a configuration value exists
 Yaconf()	(new) Yaconf is a configurations container, it parses INI files, stores the result in PHP when PHP is started, the result lives with the whole PHP lifecycle
 >execute(mixed ...$args): mixed	(Yaf_Action_Abstract) Action entry point
->getController(): Yaf_Controller_Abstract	(Yaf_Action_Abstract) Retrieve controller object
->getControllerName(): string	(Yaf_Action_Abstract) Get controller name
-Yaf_Application::app(): mixed	Retrieve an Application instance
->bootstrap(Yaf_Bootstrap_Abstract $bootstrap = ?): void	(Yaf_Application) Call bootstrap
->clearLastError(): Yaf_Application	(Yaf_Application) Clear the last error info
-Yaf_Application(mixed $config, string $environ = ?)	(new) Yaf_Application constructor
->environ(): void	(Yaf_Application) Retrive environ
->execute(callable $entry, string ...$args): void	(Yaf_Application) Execute a callback
->getAppDirectory(): Yaf_Application	(Yaf_Application) Get the application directory
->getConfig(): Yaf_Config_Abstract	(Yaf_Application) Retrive the config instance
->getDispatcher(): Yaf_Dispatcher	(Yaf_Application) Get Yaf_Dispatcher instance
->getLastErrorMsg(): string	(Yaf_Application) Get message of the last occurred error
->getLastErrorNo(): int	(Yaf_Application) Get code of last occurred error
->getModules(): array	(Yaf_Application) Get defined module names
->run(): void	(Yaf_Application) Start Yaf_Application
->setAppDirectory(string $directory): Yaf_Application	(Yaf_Application) Change the application directory
->get(string $name, mixed $value): mixed	(Yaf_Config_Abstract) Getter
->readonly(): bool	(Yaf_Config_Abstract) Find a config whether readonly
->set(): Yaf_Config_Abstract	(Yaf_Config_Abstract) Setter
->toArray(): array	(Yaf_Config_Abstract) Cast to array
-Yaf_Config_Ini(string $config_file, string $section = ?)	(new) Yaf_Config_Ini constructor
->count(): void	(Yaf_Config_Ini) Count all elements in Yaf_Config.ini
->current(): void	(Yaf_Config_Ini) Retrieve the current value
->__get(string $name = ?): void	(Yaf_Config_Ini) Retrieve an element
->__isset(string $name): void	(Yaf_Config_Ini) Determine if a key is exists
->key(): void	(Yaf_Config_Ini) Fetch current element's key
->next(): void	(Yaf_Config_Ini) Advance the internal pointer
->offsetExists(string $name): void	(Yaf_Config_Ini) The offsetExists purpose
->offsetGet(string $name): void	(Yaf_Config_Ini) The offsetGet purpose
->offsetSet(string $name, string $value): void	(Yaf_Config_Ini) The offsetSet purpose
->offsetUnset(string $name): void	(Yaf_Config_Ini) The offsetUnset purpose
->readonly(): void	(Yaf_Config_Ini) The readonly purpose
->rewind(): void	(Yaf_Config_Ini) The rewind purpose
->__set(string $name, mixed $value): void	(Yaf_Config_Ini) The __set purpose
->toArray(): array	(Yaf_Config_Ini) Return config as a PHP array
->valid(): void	(Yaf_Config_Ini) The valid purpose
-Yaf_Config_Simple(array $configs, bool $readonly = false)	(new) The __construct purpose
->count(): void	(Yaf_Config_Simple) The count purpose
->current(): void	(Yaf_Config_Simple) The current purpose
->__get(string $name = ?): void	(Yaf_Config_Simple) The __get purpose
->__isset(string $name): void	(Yaf_Config_Simple) The __isset purpose
->key(): void	(Yaf_Config_Simple) The key purpose
->next(): void	(Yaf_Config_Simple) The next purpose
->offsetExists(string $name): void	(Yaf_Config_Simple) The offsetExists purpose
->offsetGet(string $name): void	(Yaf_Config_Simple) The offsetGet purpose
->offsetSet(string $name, string $value): void	(Yaf_Config_Simple) The offsetSet purpose
->offsetUnset(string $name): void	(Yaf_Config_Simple) The offsetUnset purpose
->readonly(): void	(Yaf_Config_Simple) The readonly purpose
->rewind(): void	(Yaf_Config_Simple) The rewind purpose
->__set(string $name, string $value): void	(Yaf_Config_Simple) The __set purpose
->toArray(): array	(Yaf_Config_Simple) Returns a PHP array
->valid(): void	(Yaf_Config_Simple) The valid purpose
-Yaf_Controller_Abstract()	(new) Yaf_Controller_Abstract constructor
->display(string $tpl, array $parameters = ?): bool	(Yaf_Controller_Abstract) The display purpose
->forward(string $action, array $paramters = ?): bool	(Yaf_Controller_Abstract) Forward to another action
->forward(string $controller, string $action, array $paramters = ?): bool	(Yaf_Controller_Abstract) Forward to another action
->forward(string $module, string $controller, string $action, array $paramters = ?): bool	(Yaf_Controller_Abstract) Forward to another action
->getInvokeArg(string $name): void	(Yaf_Controller_Abstract) The getInvokeArg purpose
->getInvokeArgs(): void	(Yaf_Controller_Abstract) The getInvokeArgs purpose
->getModuleName(): string	(Yaf_Controller_Abstract) Get module name
->getName(): string	(Yaf_Controller_Abstract) Get self name
->getRequest(): Yaf_Request_Abstract	(Yaf_Controller_Abstract) Retrieve current request object
->getResponse(): Yaf_Response_Abstract	(Yaf_Controller_Abstract) Retrieve current response object
->getView(): Yaf_View_Interface	(Yaf_Controller_Abstract) Retrieve the view engine
->getViewpath(): string	(Yaf_Controller_Abstract) The getViewpath purpose
+>getController(): ?Yaf_Controller_Abstract	(Yaf_Action_Abstract) Retrieve controller object
+>getControllerName(): ?string	(Yaf_Action_Abstract) Get controller name
+Yaf_Application::app(): ?Yaf_Application	Retrieve an Application instance
+>bootstrap(): Yaf_Application|false	(Yaf_Application) Call bootstrap
+>clearLastError(): ?Yaf_Application	(Yaf_Application) Clear the last error info
+Yaf_Application(string|array $config, ?string $environ = null)	(new) Yaf_Application constructor
+>environ(): ?string	(Yaf_Application) Retrieve the environment
+>execute(callable $callback, mixed ...$args): mixed	(Yaf_Application) Execute a callback
+>getAppDirectory(): ?string	(Yaf_Application) Get the application directory
+>getConfig(): ?Yaf_Config_Abstract	(Yaf_Application) Retrieve the config instance
+>getDispatcher(): ?Yaf_Dispatcher	(Yaf_Application) Get Yaf_Dispatcher instance
+>getLastErrorMsg(): ?string	(Yaf_Application) Get message of the last occurred error
+>getLastErrorNo(): ?int	(Yaf_Application) Get code of the last occurred error
+>getModules(): ?array	(Yaf_Application) Get defined module names
+>run(): Yaf_Response_Abstract|false	(Yaf_Application) Start Yaf_Application
+>setAppDirectory(string $directory): Yaf_Application|null|false	(Yaf_Application) Change the application directory
+>get(string $name = NULL): mixed	(Yaf_Config_Abstract) Retrieve a configuration value
+>readonly(): bool	(Yaf_Config_Abstract) Check if configuration is read-only
+>set(string $name, mixed $value): bool	(Yaf_Config_Abstract) Set a configuration value
+>toArray(): array	(Yaf_Config_Abstract) Export configuration as array
+Yaf_Config_Ini(mixed $config_file, string $section = NULL)	(new) Constructor of Yaf_Config_Ini
+>count(): int	(Yaf_Config_Ini) Count configuration entries
+>current(): mixed	(Yaf_Config_Ini) Get current entry value
+>get(string $name = NULL): mixed	(Yaf_Config_Ini) Retrieve a configuration value
+>__isset(string $name): bool	(Yaf_Config_Ini) Check if a key exists
+>key(): mixed	(Yaf_Config_Ini) Get current entry key
+>next(): void	(Yaf_Config_Ini) Advance to next entry
+>offsetExists(mixed $name): bool	(Yaf_Config_Ini) Check if a key exists (ArrayAccess)
+>offsetGet(mixed $name): mixed	(Yaf_Config_Ini) Get a value (ArrayAccess)
+>offsetSet(mixed $name, mixed $value): void	(Yaf_Config_Ini) Set a configuration value (ArrayAccess)
+>offsetUnset(mixed $name): void	(Yaf_Config_Ini) Remove a key (ArrayAccess)
+>readonly(): bool	(Yaf_Config_Ini) Check if configuration is read-only
+>rewind(): void	(Yaf_Config_Ini) Reset iterator to first entry
+>set(string $name, mixed $value): bool	(Yaf_Config_Ini) Set a configuration value
+>toArray(): array	(Yaf_Config_Ini) Export configuration as array
+>valid(): bool	(Yaf_Config_Ini) Check if current position is valid
+Yaf_Config_Simple(array $values, bool $readonly = false)	(new) Constructor of Yaf_Config_Simple
+>count(): int	(Yaf_Config_Simple) Count configuration entries
+>current(): mixed	(Yaf_Config_Simple) Get current entry value
+>get(string $name = NULL): mixed	(Yaf_Config_Simple) Retrieve a configuration value
+>__isset(string $name): bool	(Yaf_Config_Simple) Check if a key exists
+>key(): mixed	(Yaf_Config_Simple) Get current entry key
+>next(): void	(Yaf_Config_Simple) Advance to next entry
+>offsetExists(mixed $name): bool	(Yaf_Config_Simple) Check if a key exists (ArrayAccess)
+>offsetGet(mixed $name): mixed	(Yaf_Config_Simple) Get a value (ArrayAccess)
+>offsetSet(mixed $name, mixed $value): void	(Yaf_Config_Simple) Set a configuration value (ArrayAccess)
+>offsetUnset(mixed $name): void	(Yaf_Config_Simple) Remove a key (ArrayAccess)
+>readonly(): bool	(Yaf_Config_Simple) Check if configuration is read-only
+>rewind(): void	(Yaf_Config_Simple) Reset iterator to first entry
+>set(string $name, mixed $value): bool	(Yaf_Config_Simple) Set a configuration value
+>toArray(): array	(Yaf_Config_Simple) Export configuration as array
+>valid(): bool	(Yaf_Config_Simple) Check if current position is valid
+Yaf_Controller_Abstract()	(new) Constructor of Yaf_Controller_Abstract
+>display(string $tpl, ?array $parameters = ?): ?bool	(Yaf_Controller_Abstract) Render and display a view
+>forward(string $action, ?array $parameters = ?): ?bool	(Yaf_Controller_Abstract) Forward the current request to another action
+>forward(string $controller, string $action, ?array $parameters = ?): ?bool	(Yaf_Controller_Abstract) Forward the current request to another action
+>forward(string $module, string $controller, string $action, ?array $parameters = ?): ?bool	(Yaf_Controller_Abstract) Forward the current request to another action
+>getInvokeArg(string $name): ?string	(Yaf_Controller_Abstract) Retrieve one action invocation argument
+>getInvokeArgs(): ?array	(Yaf_Controller_Abstract) Retrieve all action invocation arguments
+>getModuleName(): ?string	(Yaf_Controller_Abstract) Get module name
+>getName(): ?string	(Yaf_Controller_Abstract) Get controller name
+>getRequest(): ?Yaf_Request_Abstract	(Yaf_Controller_Abstract) Retrieve current request object
+>getResponse(): ?Yaf_Response_Abstract	(Yaf_Controller_Abstract) Retrieve current response object
+>getView(): ?Yaf_View_Interface	(Yaf_Controller_Abstract) Retrieve the view engine
+>getViewpath(): ?string	(Yaf_Controller_Abstract) Get the view path
 >init(): void	(Yaf_Controller_Abstract) Controller initializer
->initView(array $options = ?): void	(Yaf_Controller_Abstract) The initView purpose
->redirect(string $url): bool	(Yaf_Controller_Abstract) Redirect to a URL
->render(string $tpl, array $parameters = ?): string	(Yaf_Controller_Abstract) Render view template
->setViewpath(string $view_directory): void	(Yaf_Controller_Abstract) The setViewpath purpose
->autoRender(bool $flag = ?): Yaf_Dispatcher	(Yaf_Dispatcher) Switch on/off autorendering
->catchException(bool $flag = ?): Yaf_Dispatcher	(Yaf_Dispatcher) Switch on/off exception catching
+>initView(?array $options = ?): ?Yaf_View_Interface	(Yaf_Controller_Abstract) Initialize the view and return it
+>redirect(string $url): ?bool	(Yaf_Controller_Abstract) Redirect to a URL
+>render(string $tpl, ?array $parameters = ?): string|bool|null	(Yaf_Controller_Abstract) Render view template
+>setViewpath(string $view_directory): ?bool	(Yaf_Controller_Abstract) Set the view path
+>autoRender(?bool $flag = null): Yaf_Dispatcher|bool	(Yaf_Dispatcher) Switch on/off autorendering
+>catchException(?bool $flag = null): Yaf_Dispatcher|bool	(Yaf_Dispatcher) Switch on/off exception catching
 Yaf_Dispatcher()	(new) Yaf_Dispatcher constructor
->disableView(): bool	(Yaf_Dispatcher) Disable view rendering
->dispatch(Yaf_Request_Abstract $request): Yaf_Response_Abstract	(Yaf_Dispatcher) Dispatch a request
->enableView(): Yaf_Dispatcher	(Yaf_Dispatcher) Enable view rendering
->flushInstantly(bool $flag = ?): Yaf_Dispatcher	(Yaf_Dispatcher) Switch on/off the instant flushing
->getApplication(): Yaf_Application	(Yaf_Dispatcher) Retrieve the application
->getDefaultAction(): string	(Yaf_Dispatcher) Retrive the default action name
->getDefaultController(): string	(Yaf_Dispatcher) Retrive the default controller name
->getDefaultModule(): string	(Yaf_Dispatcher) Retrive the default module name
-Yaf_Dispatcher::getInstance(): Yaf_Dispatcher	Retrive the dispatcher instance
->getRequest(): Yaf_Request_Abstract	(Yaf_Dispatcher) Retrive the request instance
->getRouter(): Yaf_Router	(Yaf_Dispatcher) Retrive router instance
->initView(string $templates_dir, array $options = ?): Yaf_View_Interface	(Yaf_Dispatcher) Initialize view and return it
->registerPlugin(Yaf_Plugin_Abstract $plugin): Yaf_Dispatcher	(Yaf_Dispatcher) Register a plugin
->returnResponse(bool $flag): Yaf_Dispatcher	(Yaf_Dispatcher) The returnResponse purpose
->setDefaultAction(string $action): Yaf_Dispatcher	(Yaf_Dispatcher) Change default action name
->setDefaultController(string $controller): Yaf_Dispatcher	(Yaf_Dispatcher) Change default controller name
->setDefaultModule(string $module): Yaf_Dispatcher	(Yaf_Dispatcher) Change default module name
->setErrorHandler(call $callback, int $error_types): Yaf_Dispatcher	(Yaf_Dispatcher) Set error handler
->setRequest(Yaf_Request_Abstract $request): Yaf_Dispatcher	(Yaf_Dispatcher) The setRequest purpose
->setView(Yaf_View_Interface $view): Yaf_Dispatcher	(Yaf_Dispatcher) Set a custom view engine
->throwException(bool $flag = ?): Yaf_Dispatcher	(Yaf_Dispatcher) Switch on/off exception throwing
-Yaf_Exception()	(new) The __construct purpose
->getPrevious(): void	(Yaf_Exception) The getPrevious purpose
->autoload(): void	(Yaf_Loader) The autoload purpose
->clearLocalNamespace(): void	(Yaf_Loader) The clearLocalNamespace purpose
-Yaf_Loader()	(new) The __construct purpose
-Yaf_Loader::getInstance(): void	The getInstance purpose
->getLibraryPath(bool $is_global = false): Yaf_Loader	(Yaf_Loader) Get the library path
->getLocalNamespace(): void	(Yaf_Loader) The getLocalNamespace purpose
->getNamespacePath(string $namespaces): string	(Yaf_Loader) Retieve path of a registered namespace
->getNamespaces(): array	(Yaf_Loader) Retrive all register namespaces info
-Yaf_Loader::import(): void	The import purpose
->isLocalName(): void	(Yaf_Loader) The isLocalName purpose
->registerLocalNamespace(mixed $prefix): void	(Yaf_Loader) Register local class prefix
->registerNamespace(string|array $namespaces, string $path = ?): bool	(Yaf_Loader) Register namespace with searching path
->setLibraryPath(string $directory, bool $is_global = false): Yaf_Loader	(Yaf_Loader) Change the library path
->dispatchLoopShutdown(Yaf_Request_Abstract $request, Yaf_Response_Abstract $response): void	(Yaf_Plugin_Abstract) The dispatchLoopShutdown purpose
+>disableView(): ?Yaf_Dispatcher	(Yaf_Dispatcher) Disable view rendering
+>dispatch(Yaf_Request_Abstract $request): Yaf_Response_Abstract|null|false	(Yaf_Dispatcher) Dispatch a request
+>enableView(): ?Yaf_Dispatcher	(Yaf_Dispatcher) Enable view rendering
+>flushInstantly(?bool $flag = null): Yaf_Dispatcher|bool	(Yaf_Dispatcher) Switch on/off the instant flushing
+>getApplication(): ?Yaf_Application	(Yaf_Dispatcher) Retrieve the application
+>getDefaultAction(): ?string	(Yaf_Dispatcher) Retrieve the default action name
+>getDefaultController(): ?string	(Yaf_Dispatcher) Retrieve the default controller name
+>getDefaultModule(): ?string	(Yaf_Dispatcher) Retrieve the default module name
+Yaf_Dispatcher::getInstance(): ?Yaf_Dispatcher	Retrieve the dispatcher instance
+>getRequest(): ?Yaf_Request_Abstract	(Yaf_Dispatcher) Retrieve the request instance
+>getResponse(): ?Yaf_Response_Abstract	(Yaf_Dispatcher) Get the response object
+>getRouter(): ?Yaf_Router	(Yaf_Dispatcher) Retrieve router instance
+>initView(string $templates_dir, ?array $options = null): Yaf_View_Interface|null|false	(Yaf_Dispatcher) Initialize view and return it
+>registerPlugin(Yaf_Plugin_Abstract $plugin): Yaf_Dispatcher|null|false	(Yaf_Dispatcher) Register a plugin
+>returnResponse(bool $flag = false): Yaf_Dispatcher|bool	(Yaf_Dispatcher) Switch on/off returning the response
+>setDefaultAction(string $action): Yaf_Dispatcher|null|false	(Yaf_Dispatcher) Change default action name
+>setDefaultController(string $controller): Yaf_Dispatcher|null|false	(Yaf_Dispatcher) Change default controller name
+>setDefaultModule(string $module): Yaf_Dispatcher|null|false	(Yaf_Dispatcher) Change default module name
+>setErrorHandler(mixed $callback, int $error_types = ?): Yaf_Dispatcher|null|false	(Yaf_Dispatcher) Set error handler
+>setRequest(Yaf_Request_Abstract $request): ?Yaf_Dispatcher	(Yaf_Dispatcher) Set the request object
+>setResponse(Yaf_Response_Abstract $response): ?Yaf_Dispatcher	(Yaf_Dispatcher) Set the response object
+>setView(Yaf_View_Interface $view): ?Yaf_Dispatcher	(Yaf_Dispatcher) Set a custom view engine
+>throwException(?bool $flag = null): Yaf_Dispatcher|bool	(Yaf_Dispatcher) Switch on/off exception throwing
+Yaf_Exception(string $message = "", int $code = ?)	(new) Construct a Yaf exception
+>getPrevious(): Throwable	(Yaf_Exception) Retrieve the previous exception
+>autoload(string $class_name): bool	(Yaf_Loader) Autoload a class
+>clearLocalNamespace(): bool	(Yaf_Loader) Clear registered namespaces
+Yaf_Loader()	(new) The constructor is private
+>getInstance(string $local_library_path = null, string $global_library_path = null): Yaf_Loader|false	(Yaf_Loader) Retrieve the Yaf_Loader instance
+>getLibraryPath(bool $is_global = false): string	(Yaf_Loader) Retrieve the library path
+>getLocalNamespace(): array	(Yaf_Loader) Retrieve registered namespaces
+>getNamespacePath(string $class_name): string	(Yaf_Loader) Retrieve the library path of a class
+>getNamespaces(): array	(Yaf_Loader) Alias of getLocalNamespace
+>import(string $file): bool	(Yaf_Loader) Load a PHP script
+>isLocalName(string $class_name): bool	(Yaf_Loader) Whether a class is local
+>registerLocalNamespace(string|array $namespace, string $path = null): Yaf_Loader|false	(Yaf_Loader) Register local namespace
+>registerNamespace(string|array $namespace, string $path = null): Yaf_Loader|false	(Yaf_Loader) Alias of registerLocalNamespace
+>setLibraryPath(string $library_path, bool $is_global = false): Yaf_Loader	(Yaf_Loader) Change the library path
+>dispatchLoopShutdown(Yaf_Request_Abstract $request, Yaf_Response_Abstract $response): void	(Yaf_Plugin_Abstract) Hook after dispatch loop
 >dispatchLoopStartup(Yaf_Request_Abstract $request, Yaf_Response_Abstract $response): void	(Yaf_Plugin_Abstract) Hook before dispatch loop
->postDispatch(Yaf_Request_Abstract $request, Yaf_Response_Abstract $response): void	(Yaf_Plugin_Abstract) The postDispatch purpose
->preDispatch(Yaf_Request_Abstract $request, Yaf_Response_Abstract $response): void	(Yaf_Plugin_Abstract) The preDispatch purpose
->preResponse(Yaf_Request_Abstract $request, Yaf_Response_Abstract $response): void	(Yaf_Plugin_Abstract) The preResponse purpose
->routerShutdown(Yaf_Request_Abstract $request, Yaf_Response_Abstract $response): void	(Yaf_Plugin_Abstract) The routerShutdown purpose
->routerStartup(Yaf_Request_Abstract $request, Yaf_Response_Abstract $response): void	(Yaf_Plugin_Abstract) RouterStartup hook
-Yaf_Registry()	(new) Yaf_Registry implements singleton
-Yaf_Registry::del(string $name): void	Remove an item from registry
+>postDispatch(Yaf_Request_Abstract $request, Yaf_Response_Abstract $response): void	(Yaf_Plugin_Abstract) Hook after each dispatch
+>preDispatch(Yaf_Request_Abstract $request, Yaf_Response_Abstract $response): void	(Yaf_Plugin_Abstract) Hook before each dispatch
+>preResponse(Yaf_Request_Abstract $request, Yaf_Response_Abstract $response): void	(Yaf_Plugin_Abstract) Hook before the response is sent
+>routerShutdown(Yaf_Request_Abstract $request, Yaf_Response_Abstract $response): void	(Yaf_Plugin_Abstract) Hook after routing
+>routerStartup(Yaf_Request_Abstract $request, Yaf_Response_Abstract $response): void	(Yaf_Plugin_Abstract) Hook before routing
+Yaf_Registry()	(new) Constructor of Yaf_Registry
+Yaf_Registry::del(string $name): bool	Remove an item from registry
 Yaf_Registry::get(string $name): mixed	Retrieve an item from registry
 Yaf_Registry::has(string $name): bool	Check whether an item exists
-Yaf_Registry::set(string $name, string $value): bool	Add an item into registry
->clearParams(): bool	(Yaf_Request_Abstract) Remove all params
->getActionName(): void	(Yaf_Request_Abstract) The getActionName purpose
->getBaseUri(): void	(Yaf_Request_Abstract) The getBaseUri purpose
->getControllerName(): void	(Yaf_Request_Abstract) The getControllerName purpose
->getEnv(string $name, string $default = ?): void	(Yaf_Request_Abstract) Retrieve ENV varialbe
->getException(): void	(Yaf_Request_Abstract) The getException purpose
->getLanguage(): void	(Yaf_Request_Abstract) Retrieve client's preferred language
->getMethod(): string	(Yaf_Request_Abstract) Retrieve the request method
->getModuleName(): void	(Yaf_Request_Abstract) The getModuleName purpose
->getParam(string $name, string $default = ?): mixed	(Yaf_Request_Abstract) Retrieve calling parameter
->getParams(): array	(Yaf_Request_Abstract) Retrieve all calling parameters
->getRequestUri(): void	(Yaf_Request_Abstract) The getRequestUri purpose
->getServer(string $name, string $default = ?): void	(Yaf_Request_Abstract) Retrieve SERVER variable
->isCli(): bool	(Yaf_Request_Abstract) Determine if request is CLI request
->isDispatched(): bool	(Yaf_Request_Abstract) Determin if the request is dispatched
->isGet(): bool	(Yaf_Request_Abstract) Determine if request is GET request
->isHead(): bool	(Yaf_Request_Abstract) Determine if request is HEAD request
->isOptions(): bool	(Yaf_Request_Abstract) Determine if request is OPTIONS request
->isPost(): bool	(Yaf_Request_Abstract) Determine if request is POST request
->isPut(): bool	(Yaf_Request_Abstract) Determine if request is PUT request
->isRouted(): bool	(Yaf_Request_Abstract) Determin if request has been routed
->isXmlHttpRequest(): bool	(Yaf_Request_Abstract) Determine if request is AJAX request
->setActionName(string $action, bool $format_name = true): void	(Yaf_Request_Abstract) Set action name
->setBaseUri(string $uir): bool	(Yaf_Request_Abstract) Set base URI
->setControllerName(string $controller, bool $format_name = true): void	(Yaf_Request_Abstract) Set controller name
->setDispatched(): void	(Yaf_Request_Abstract) The setDispatched purpose
->setModuleName(string $module, bool $format_name = true): void	(Yaf_Request_Abstract) Set module name
->setParam(string $name, string $value = ?): bool	(Yaf_Request_Abstract) Set a calling parameter to a request
->setRequestUri(string $uir): void	(Yaf_Request_Abstract) The setRequestUri purpose
->setRouted(string $flag = ?): void	(Yaf_Request_Abstract) The setRouted purpose
+Yaf_Registry::set(string $name, mixed $value): bool	Add an item into registry
+>clearParams(): ?Yaf_Request_Abstract	(Yaf_Request_Abstract) Remove all parameters
+>get(string $name, mixed $default = ?): mixed	(Yaf_Request_Abstract) Retrieve a variable from the request
+>getActionName(): ?string	(Yaf_Request_Abstract) Retrieve the action name
+>getBaseUri(): ?string	(Yaf_Request_Abstract) Retrieve the base URI
+>getControllerName(): ?string	(Yaf_Request_Abstract) Retrieve the controller name
+>getCookie(string $name = ?, mixed $default = ?): mixed	(Yaf_Request_Abstract) Fetch a COOKIE variable
+>getEnv(string $name, mixed $default = ?): mixed	(Yaf_Request_Abstract) Retrieve an ENV variable
+>getException(): ?Exception	(Yaf_Request_Abstract) Retrieve the exception
+>getFiles(string $name = ?, mixed $default = ?): mixed	(Yaf_Request_Abstract) Fetch uploaded files
+>getLanguage(): ?string	(Yaf_Request_Abstract) Retrieve the client's preferred language
+>getMethod(): ?string	(Yaf_Request_Abstract) Retrieve the request method
+>getModuleName(): ?string	(Yaf_Request_Abstract) Retrieve the module name
+>getParam(string $name, mixed $default = ?): mixed	(Yaf_Request_Abstract) Retrieve a parameter
+>getParams(): ?array	(Yaf_Request_Abstract) Retrieve all parameters
+>getPost(string $name = ?, mixed $default = ?): mixed	(Yaf_Request_Abstract) Fetch a POST parameter
+>getQuery(string $name = ?, mixed $default = ?): mixed	(Yaf_Request_Abstract) Fetch a query parameter
+>getRaw(): ?string	(Yaf_Request_Abstract) Retrieve the raw request body
+>getRequest(string $name = ?, mixed $default = ?): mixed	(Yaf_Request_Abstract) Fetch a REQUEST variable
+>getRequestUri(): ?string	(Yaf_Request_Abstract) Retrieve the request URI
+>getServer(string $name, mixed $default = ?): mixed	(Yaf_Request_Abstract) Retrieve a SERVER variable
+>isCli(): bool	(Yaf_Request_Abstract) Determine if the request is a CLI request
+>isDelete(): bool	(Yaf_Request_Abstract) Determine if the request is a DELETE request
+>isDispatched(): bool	(Yaf_Request_Abstract) Determine if the request is dispatched
+>isGet(): bool	(Yaf_Request_Abstract) Determine if the request is a GET request
+>isHead(): bool	(Yaf_Request_Abstract) Determine if the request is a HEAD request
+>isOptions(): bool	(Yaf_Request_Abstract) Determine if the request is a OPTIONS request
+>isPatch(): bool	(Yaf_Request_Abstract) Determine if the request is a PATCH request
+>isPost(): bool	(Yaf_Request_Abstract) Determine if the request is a POST request
+>isPut(): bool	(Yaf_Request_Abstract) Determine if the request is a PUT request
+>isRouted(): bool	(Yaf_Request_Abstract) Determine if the request has been routed
+>isXmlHttpRequest(): bool	(Yaf_Request_Abstract) Determine if the request is an Ajax request
+>setActionName(string $action, bool $format_name = true): ?Yaf_Request_Abstract	(Yaf_Request_Abstract) Set action name
+>setBaseUri(string $uir): Yaf_Request_Abstract|false	(Yaf_Request_Abstract) Set base URI
+>setControllerName(string $controller, bool $format_name = true): ?Yaf_Request_Abstract	(Yaf_Request_Abstract) Set controller name
+>setDispatched(bool $flag = true): Yaf_Request_Abstract	(Yaf_Request_Abstract) Mark the request as dispatched
+>setModuleName(string $module, bool $format_name = true): ?Yaf_Request_Abstract	(Yaf_Request_Abstract) Set module name
+>setParam(mixed $name, mixed $value = ?): Yaf_Request_Abstract|bool|null	(Yaf_Request_Abstract) Set a parameter to the request
+>setRequestUri(string $uri): Yaf_Request_Abstract	(Yaf_Request_Abstract) Set the request URI
+>setRouted(bool $flag = true): Yaf_Request_Abstract	(Yaf_Request_Abstract) Mark the request as routed
 Yaf_Request_Http(string $request_uri = ?, string $base_uri = ?)	(new) Constructor of Yaf_Request_Http
->get(string $name, string $default = ?): mixed	(Yaf_Request_Http) Retrieve variable from client
->getCookie(string $name, string $default = ?): mixed	(Yaf_Request_Http) Retrieve Cookie variable
->getFiles(): void	(Yaf_Request_Http) The getFiles purpose
->getPost(string $name, string $default = ?): mixed	(Yaf_Request_Http) Retrieve POST variable
->getQuery(string $name, string $default = ?): mixed	(Yaf_Request_Http) Fetch a query parameter
->getRaw(): mixed	(Yaf_Request_Http) Retrieve Raw request body
->getRequest(): void	(Yaf_Request_Http) The getRequest purpose
->isXmlHttpRequest(): bool	(Yaf_Request_Http) Determin if request is Ajax Request
 Yaf_Request_Simple(string $method = ?, string $module = ?, string $controller = ?, string $action = ?, array $params = ?)	(new) Constructor of Yaf_Request_Simple
->get(): void	(Yaf_Request_Simple) The get purpose
->getCookie(): void	(Yaf_Request_Simple) The getCookie purpose
->getFiles(): void	(Yaf_Request_Simple) The getFiles purpose
->getPost(): void	(Yaf_Request_Simple) The getPost purpose
->getQuery(): void	(Yaf_Request_Simple) The getQuery purpose
->getRequest(): void	(Yaf_Request_Simple) The getRequest purpose
->isXmlHttpRequest(): void	(Yaf_Request_Simple) Determin if request is AJAX request
->appendBody(string $content, string $key = ?): bool	(Yaf_Response_Abstract) Append to response body
->clearBody(string $key = ?): bool	(Yaf_Response_Abstract) Discard all exists response body
->clearHeaders(): void	(Yaf_Response_Abstract) Discard all set headers
-Yaf_Response_Abstract()	(new) The __construct purpose
->getBody(string $key = ?): mixed	(Yaf_Response_Abstract) Retrieve a exists content
->getHeader(): void	(Yaf_Response_Abstract) The getHeader purpose
->prependBody(string $content, string $key = ?): bool	(Yaf_Response_Abstract) The prependBody purpose
->response(): void	(Yaf_Response_Abstract) Send response
->setAllHeaders(): void	(Yaf_Response_Abstract) The setAllHeaders purpose
->setBody(string $content, string $key = ?): bool	(Yaf_Response_Abstract) Set content to response
->setHeader(string $name, string $value, bool $replace = ?): bool	(Yaf_Response_Abstract) Set response header
->setRedirect(string $url): bool	(Yaf_Response_Abstract) The setRedirect purpose
+>appendBody(string $body, string $key = ?): Yaf_Response_Abstract|false|null	(Yaf_Response_Abstract) Append to the response body
+>clearBody(string $key = ?): Yaf_Response_Abstract|false|null	(Yaf_Response_Abstract) Discard all existing response bodies
+>clearHeaders(): Yaf_Response_Abstract|false|null	(Yaf_Response_Abstract) Remove all response headers
+Yaf_Response_Abstract()	(new) Construct a response
+>getBody(string $key = ?): mixed	(Yaf_Response_Abstract) Retrieve a response body block
+>getHeader(string $name = ?): string|array|null	(Yaf_Response_Abstract) Retrieve an HTTP response header
+>prependBody(string $body, string $key = ?): Yaf_Response_Abstract|false|null	(Yaf_Response_Abstract) Prepend to the response body
+>response(): ?bool	(Yaf_Response_Abstract) Send the response
+>setAllHeaders(array $headers): bool	(Yaf_Response_Abstract) Set all HTTP response headers
+>setBody(string $body, string $key = ?): Yaf_Response_Abstract|false|null	(Yaf_Response_Abstract) Set content to the response
+>setHeader(string $name, string $value, bool $replace = false, int $response_code = ?): bool	(Yaf_Response_Abstract) Set an HTTP response header
+>setRedirect(string $url): ?bool	(Yaf_Response_Abstract) Redirect to another URL
 >__toString(): string	(Yaf_Response_Abstract) Retrieve all bodys as string
 >assemble(array $info, array $query = ?): string	(Yaf_Route_Interface) Assemble a request
 >route(Yaf_Request_Abstract $request): bool	(Yaf_Route_Interface) Route a request
 >assemble(array $info, array $query = ?): string	(Yaf_Route_Map) Assemble a url
-Yaf_Route_Map(string $controller_prefer = false, string $delimiter = "")	(new) The __construct purpose
->route(Yaf_Request_Abstract $request): bool	(Yaf_Route_Map) The route purpose
+Yaf_Route_Map(bool $controller_prefer = false, string $delimiter = '')	(new) Construct a map route
+>route(Yaf_Request_Abstract $request): bool	(Yaf_Route_Map) Route a request
 >assemble(array $info, array $query = ?): ?string	(Yaf_Route_Regex) Assemble a url
-Yaf_Route_Regex(string $match, array $route, array $map = ?, array $verify = ?, string $reverse = ?)	(new) Yaf_Route_Regex constructor
->route(Yaf_Request_Abstract $request): bool	(Yaf_Route_Regex) The route purpose
+Yaf_Route_Regex(string $match, array $route, ?array $map = null, ?array $verify = null, ?string $reverse = null)	(new) Yaf_Route_Regex constructor
+>route(Yaf_Request_Abstract $request): bool	(Yaf_Route_Regex) Route a request
 >assemble(array $info, array $query = ?): string	(Yaf_Route_Rewrite) Assemble a url
 Yaf_Route_Rewrite(string $match, array $route, array $verify = ?)	(new) Yaf_Route_Rewrite constructor
->route(Yaf_Request_Abstract $request): bool	(Yaf_Route_Rewrite) The route purpose
+>route(Yaf_Request_Abstract $request): bool	(Yaf_Route_Rewrite) Route a request
 >assemble(array $info, array $query = ?): string	(Yaf_Route_Simple) Assemble a url
-Yaf_Route_Simple(string $module_name, string $controller_name, string $action_name)	(new) Yaf_Route_Simple constructor
+Yaf_Route_Simple(string $module_name, string $controller_name, string $action_name)	(new) Construct a simple route
 >route(Yaf_Request_Abstract $request): bool	(Yaf_Route_Simple) Route a request
 >assemble(array $info, array $query = ?): string	(Yaf_Route_Static) Assemble a url
->match(string $uri): void	(Yaf_Route_Static) The match purpose
+>match(string $uri): bool	(Yaf_Route_Static) Whether the route matches a URI
 >route(Yaf_Request_Abstract $request): bool	(Yaf_Route_Static) Route a request
 >assemble(array $info, array $query = ?): string	(Yaf_Route_Supervar) Assemble a url
-Yaf_Route_Supervar(string $supervar_name)	(new) The __construct purpose
->route(Yaf_Request_Abstract $request): bool	(Yaf_Route_Supervar) The route purpose
+Yaf_Route_Supervar(string $supervar_name)	(new) Construct a supervar route
+>route(Yaf_Request_Abstract $request): bool	(Yaf_Route_Supervar) Route a request
 >addConfig(Yaf_Config_Abstract $config): bool	(Yaf_Router) Add config-defined routes into Router
 >addRoute(string $name, Yaf_Route_Abstract $route): bool	(Yaf_Router) Add new Route into Router
 Yaf_Router()	(new) Yaf_Router constructor
 >getCurrentRoute(): string	(Yaf_Router) Get the effective route name
 >getRoute(string $name): Yaf_Route_Interface	(Yaf_Router) Retrieve a route by name
 >getRoutes(): mixed	(Yaf_Router) Retrieve registered routes
->route(Yaf_Request_Abstract $request): bool	(Yaf_Router) The route purpose
+>route(Yaf_Request_Abstract $request): ?bool	(Yaf_Router) Route a request
 Yaf_Session()	(new) Constructor of Yaf_Session
->count(): void	(Yaf_Session) The count purpose
->current(): void	(Yaf_Session) The current purpose
->del(string $name): void	(Yaf_Session) The del purpose
->__get(string $name): void	(Yaf_Session) The __get purpose
-Yaf_Session::getInstance(): void	The getInstance purpose
->has(string $name): void	(Yaf_Session) The has purpose
->__isset(string $name): void	(Yaf_Session) The __isset purpose
->key(): void	(Yaf_Session) The key purpose
->next(): void	(Yaf_Session) The next purpose
->offsetExists(string $name): void	(Yaf_Session) The offsetExists purpose
->offsetGet(string $name): void	(Yaf_Session) The offsetGet purpose
->offsetSet(string $name, string $value): void	(Yaf_Session) The offsetSet purpose
->offsetUnset(string $name): void	(Yaf_Session) The offsetUnset purpose
->rewind(): void	(Yaf_Session) The rewind purpose
->__set(string $name, string $value): void	(Yaf_Session) The __set purpose
->start(): void	(Yaf_Session) The start purpose
->__unset(string $name): void	(Yaf_Session) The __unset purpose
->valid(): void	(Yaf_Session) The valid purpose
->assign(string $name, string $value = ?): bool	(Yaf_View_Interface) Assign value to View engine
->display(string $tpl, array $tpl_vars = ?): bool	(Yaf_View_Interface) Render and output a template
->getScriptPath(): void	(Yaf_View_Interface) The getScriptPath purpose
->render(string $tpl, array $tpl_vars = ?): string	(Yaf_View_Interface) Render a template
->setScriptPath(string $template_dir): void	(Yaf_View_Interface) The setScriptPath purpose
->assign(string $name, mixed $value = ?): bool	(Yaf_View_Simple) Assign values
->assignRef(string $name, mixed &$value): bool	(Yaf_View_Simple) The assignRef purpose
->clear(string $name = ?): bool	(Yaf_View_Simple) Clear Assigned values
-Yaf_View_Simple(string $template_dir, array $options = ?)	(new) Constructor of Yaf_View_Simple
->display(string $tpl, array $tpl_vars = ?): bool	(Yaf_View_Simple) Render and display
->eval(string $tpl_content, array $tpl_vars = ?): string	(Yaf_View_Simple) Render template
->__get(string $name = ?): void	(Yaf_View_Simple) Retrieve assigned variable
->getScriptPath(): string	(Yaf_View_Simple) Get templates directory
->__isset(string $name): void	(Yaf_View_Simple) The __isset purpose
->render(string $tpl, array $tpl_vars = ?): string	(Yaf_View_Simple) Render template
->__set(string $name, mixed $value): void	(Yaf_View_Simple) Set value to engine
->setScriptPath(string $template_dir): bool	(Yaf_View_Simple) Set templates directory
-Yaf_Action_Abstract()	(new) A action can be defined in a separate file in Yaf(see Yaf_Controller_Abstract)
+>count(): int	(Yaf_Session) Count session entries
+>current(): mixed	(Yaf_Session) Get current session entry value
+>del(string $name): bool	(Yaf_Session) Remove a session key
+>get(string $name = NULL): mixed	(Yaf_Session) Get a session value
+Yaf_Session::getInstance(): Yaf_Session	Get the session singleton
+>has(string $name): bool	(Yaf_Session) Check if a session key exists
+>__isset(string $name): bool	(Yaf_Session) Check if a session key exists
+>key(): mixed	(Yaf_Session) Get current session entry key
+>next(): void	(Yaf_Session) Advance to next session entry
+>offsetExists(mixed $name): bool	(Yaf_Session) Check if a session key exists (ArrayAccess)
+>offsetGet(mixed $name): mixed	(Yaf_Session) Get a session value (ArrayAccess)
+>offsetSet(mixed $name, mixed $value): void	(Yaf_Session) Set a session value (ArrayAccess)
+>offsetUnset(mixed $name): void	(Yaf_Session) Remove a session key (ArrayAccess)
+>rewind(): void	(Yaf_Session) Reset session iterator to first entry
+>set(string $name, mixed $value): bool	(Yaf_Session) Set a session value
+>start(): Yaf_Session	(Yaf_Session) Start the session
+>__unset(string $name): void	(Yaf_Session) Remove a session key
+>valid(): bool	(Yaf_Session) Check if current session position is valid
+>assign(mixed $name, mixed $value = NULL): bool	(Yaf_View_Interface) Assign a variable to the view
+>display(string $tpl, array $tpl_vars = NULL): bool	(Yaf_View_Interface) Render and emit a template
+>getScriptPath(): string	(Yaf_View_Interface) Get the template directory
+>render(string $tpl, array $tpl_vars = NULL): string	(Yaf_View_Interface) Render a template
+>setScriptPath(string $template_dir): Yaf_View_Interface	(Yaf_View_Interface) Set the template directory
+>assign(mixed $name, mixed $value = NULL): bool	(Yaf_View_Simple) Assign a variable to the view
+>assignRef(string $name, mixed $value): bool	(Yaf_View_Simple) Alias of Yaf_View_Simple::assign
+>clear(string $name = NULL): bool	(Yaf_View_Simple) Remove an assigned variable
+Yaf_View_Simple(string $template_dir, array $options = NULL)	(new) Constructor of Yaf_View_Simple
+>display(string $tpl, array $vars = NULL): bool	(Yaf_View_Simple) Render and store a template in the response
+>eval(string $tpl_content, array $vars = NULL): string	(Yaf_View_Simple) Render a template string
+>get(string $name = NULL): mixed	(Yaf_View_Simple) Get an assigned variable
+>getScriptPath(): string	(Yaf_View_Simple) Get the template directory
+>__isset(string $name): bool	(Yaf_View_Simple) Check whether a variable is assigned
+>render(string $tpl, array $vars = NULL): string	(Yaf_View_Simple) Render a template
+>__set(string $name, mixed $value): void	(Yaf_View_Simple) Assign a variable via property write
+>setScriptPath(string $template_dir): Yaf_View_Simple	(Yaf_View_Simple) Set the template directory
+Yaf_Action_Abstract()	(new) An action can be defined in a separate file in Yaf (see Yaf_Controller_Abstract)
 Yaf_Bootstrap_Abstract()	(new) Bootstrap is a mechanism used to do some initial config before a Application run
-Yaf_Config_Abstract()	(new) 
-Yaf_Exception_DispatchFailed()	(new) 
-Yaf_Exception_LoadFailed_Action()	(new) 
-Yaf_Exception_LoadFailed_Controller()	(new) 
-Yaf_Exception_LoadFailed_Module()	(new) 
-Yaf_Exception_LoadFailed_View()	(new) 
-Yaf_Exception_LoadFailed()	(new) 
-Yaf_Exception_RouterFailed()	(new) 
-Yaf_Exception_StartupError()	(new) 
-Yaf_Exception_TypeError()	(new) 
+Yaf_Config_Abstract()	(new) Yaf_Config_Abstract is the base class of the configuration adapters
+Yaf_Exception_DispatchFailed()	(new) Yaf_Exception_DispatchFailed is thrown when the dispatcher fails to dispatch the routed request to a controller action
+Yaf_Exception_LoadFailed_Action()	(new) Yaf_Exception_LoadFailed_Action is thrown when the requested action cannot be found or loaded
+Yaf_Exception_LoadFailed_Controller()	(new) Yaf_Exception_LoadFailed_Controller is thrown when the requested controller cannot be found or loaded
+Yaf_Exception_LoadFailed_Module()	(new) Yaf_Exception_LoadFailed_Module is thrown when the requested module cannot be found or loaded
+Yaf_Exception_LoadFailed_View()	(new) Yaf_Exception_LoadFailed_View is thrown when the requested view (template) script cannot be found or loaded
+Yaf_Exception_LoadFailed()	(new) Yaf_Exception_LoadFailed is thrown when the loader fails to load a required script
+Yaf_Exception_RouterFailed()	(new) Yaf_Exception_RouterFailed is thrown when routing fails, for instance when no registered route matches the incoming request
+Yaf_Exception_StartupError()	(new) Yaf_Exception_StartupError is thrown when the application fails to start up, i
+Yaf_Exception_TypeError()	(new) Yaf_Exception_TypeError is thrown when an argument passed to a Yaf method is of an unexpected type or an invalid value
 Yaf_Plugin_Abstract()	(new) Plugins allow for easy extensibility and customization of the framework
-Yaf_Request_Abstract()	(new) 
-Yaf_Response_Cli()	(new) 
-Yaf_Response_Http()	(new) 
-Yaf_Route_Interface()	(new) Yaf_Route_Interface used for developer defined their custom route
-Yaf_Route_Static()	(new) Defaultly, Yaf_Router only have a Yaf_Route_Static as its default route
+Yaf_Request_Abstract()	(new) Yaf_Request_Abstract is the base class of the request objects
+Yaf_Response_Cli()	(new) Yaf_Response_Cli is the response adapter used for command-line (CLI) requests
+Yaf_Response_Http()	(new) Yaf_Response_Http is the response adapter used for web requests
+Yaf_Route_Interface()	(new) Yaf_Route_Interface defines the contract every route must implement: Yaf_Route_Interface::route, which inspects the request and claims it by setting the module, controller and action (and optionally request parameters), and Yaf_Route_Interface::assemble, which builds a URL from route info
+Yaf_Route_Static()	(new) Yaf_Route_Static is the default route of Yaf_Router: it parses the URI path as /module/controller/action segments and is designed to handle most routing needs out of the box
 Yaf_View_Interface()	(new) Yaf provides a ability for developers to use custom view engine instead of built-in engine which is Yaf_View_Simple
 yaml_emit_file(string $filename, mixed $data, int $encoding = YAML_ANY_ENCODING, int $linebreak = YAML_ANY_BREAK, array $callbacks = null): bool	Send the YAML representation of a value to a file
 yaml_emit(mixed $data, int $encoding = YAML_ANY_ENCODING, int $linebreak = YAML_ANY_BREAK, array $callbacks = null): string	Returns the YAML representation of a value
 yaml_parse_file(string $filename, int $pos = ?, int &$ndocs = ?, array $callbacks = null): mixed	Parse a YAML stream from a file
 yaml_parse_url(string $url, int $pos = ?, int &$ndocs = ?, array $callbacks = null): mixed	Parse a Yaml stream from a URL
 yaml_parse(string $input, int $pos = ?, int &$ndocs = ?, array $callbacks = null): mixed	Parse a YAML stream
->__call(string $method, array $parameters): void	(Yar_Client) Call service
-Yar_Client(string $url, array $options = ?)	(new) Create a client
->setOpt(int $name, mixed $value): Yar_Client|false	(Yar_Client) Set calling contexts
+>call(string $method, array $arguments): mixed	(Yar_Client) Call a remote service
+Yar_Client(string $uri, ?array $options = null)	(new) Create a client
+>getOpt(int $name): mixed	(Yar_Client) Read a client option
+>setOpt(int $name, mixed $value): Yar_Client|bool	(Yar_Client) Set client options
 >getType(): string	(Yar_Client_Exception) Retrieve exception's type
-Yar_Concurrent_Client::call(string $uri, string $method, array $parameters = ?, callable $callback = ?, callable $error_callback = ?, array $options = ?): int	Register a concurrent call
-Yar_Concurrent_Client::loop(callable $callback = ?, callable $error_callback = ?): bool	Send all calls
+Yar_Concurrent_Client::call(string $uri, string $method, ?array $parameters = null, ?callable $callback = null, ?callable $error_callback = null, ?array $options = null): int|false|null	Register a concurrent call
+Yar_Concurrent_Client::loop(?callable $callback = null, ?callable $error_callback = null, ?array $options = null): ?bool	Send and wait for all registered calls
 Yar_Concurrent_Client::reset(): bool	Clean all registered calls
-Yar_Server(Object $obj)	(new) Register a server
->handle(): bool	(Yar_Server) Start RPC Server
->getType(): string	(Yar_Server_Exception) Retrieve exception's type
-Yar_Client_Exception()	(new) 
-Yar_Client_Packager_Exception()	(new) 
-Yar_Client_Protocol_Exception()	(new) 
-Yar_Client_Transport_Exception()	(new) 
-Yar_Concurrent_Client()	(new) 
-Yar_Server_Exception()	(new) If service threw exceptions, A Yar_Server_Exception will be threw in client side
-Yar_Server_Output_Exception()	(new) 
-Yar_Server_Packager_Exception()	(new) 
-Yar_Server_Protocol_Exception()	(new) 
-Yar_Server_Request_Exception()	(new) 
+Yar_Server(object $executor)	(new) Create an RPC server
+>handle(): bool	(Yar_Server) Start the RPC server
+>getType(): string|int	(Yar_Server_Exception) Retrieve exception's type
+Yar_Client_Exception()	(new) Base class of the exceptions thrown when a request fails before, during or after reaching the remote service: a subclass is thrown depending on where the failure occurred
+Yar_Client_Packager_Exception()	(new) Thrown when the response body cannot be unpacked with the requested packager (exception code YAR_ERR_PACKAGER)
+Yar_Client_Protocol_Exception()	(new) Thrown when the response from the RPC service violates the Yar protocol, for example an unsupported protocol address or a malformed response header (exception code YAR_ERR_PROTOCOL)
+Yar_Client_Transport_Exception()	(new) Thrown when the connection to the RPC service fails: connection refused, timeout, or an empty response (exception code YAR_ERR_TRANSPORT)
+Yar_Concurrent_Client()	(new) A static helper that batches remote RPC calls
+Yar_Server_Exception()	(new) Thrown on the client side when the RPC request failed on the server
+Yar_Server_Output_Exception()	(new) Thrown when the server cannot capture the output of the service method (exception code YAR_ERR_OUTPUT)
+Yar_Server_Packager_Exception()	(new) Thrown when the request body cannot be unpacked with the packager announced in the request (exception code YAR_ERR_PACKAGER)
+Yar_Server_Protocol_Exception()	(new) Thrown when the incoming request violates the Yar protocol, for example a malformed request header (exception code YAR_ERR_PROTOCOL)
+Yar_Server_Request_Exception()	(new) Thrown when the requested remote method does not exist on the server object, or is not public (exception code YAR_ERR_REQUEST)
 yaz_addinfo(resource $id): string	Returns additional error information
 yaz_ccl_conf(resource $id, array $config): void	Configure CCL parser
 yaz_ccl_parse(resource $id, string $query, array &$result): bool	Invoke CCL Parser
@@ -10114,6 +10202,7 @@ zip_read(resource $zip): resource|false	Read next entry in a ZIP file archive
 >addPattern(string $pattern, string $path = ".", array $options = []): array|false	(ZipArchive) Add files from a directory by PCRE pattern
 >clearError(): void	(ZipArchive) Clear the status error message, system and/or zip messages
 >close(): bool	(ZipArchive) Close the active archive (opened or newly created)
+>closeString(): string|false	(ZipArchive) Close the active archive and return it as a string
 >count(): int	(ZipArchive) Counts the number of files in the archive
 >deleteIndex(int $index): bool	(ZipArchive) Delete an entry in the archive using its index
 >deleteName(string $name): bool	(ZipArchive) Delete an entry in the archive using its name
@@ -10135,6 +10224,7 @@ ZipArchive::isCompressionMethodSupported(int $method, bool $enc = true): bool	Ch
 ZipArchive::isEncryptionMethodSupported(int $method, bool $enc = true): bool	Check if a encryption method is supported by libzip
 >locateName(string $name, int $flags = ?): int|false	(ZipArchive) Returns the index of the entry in the archive
 >open(string $filename, int $flags = ?): bool|int	(ZipArchive) Open a ZIP file archive
+>openString(string $data = "", int $flags = ?): bool|int	(ZipArchive) Open a ZIP archive held in a string
 >registerCancelCallback(callable $callback): bool	(ZipArchive) Register a callback to allow cancellation during archive close.
 >registerProgressCallback(float $rate, callable $callback): bool	(ZipArchive) Register a callback to provide updates during archive close.
 >renameIndex(int $index, string $new_name): bool	(ZipArchive) Renames an entry defined by its index
@@ -11119,13 +11209,7 @@ UPLOAD_ERR_NO_FILE
 UPLOAD_ERR_NO_TMP_DIR
 UPLOAD_ERR_OK
 UPLOAD_ERR_PARTIAL
-INPUT_POST
-INPUT_GET
-INPUT_COOKIE
-INPUT_ENV
-INPUT_SERVER
-INPUT_SESSION
-INPUT_REQUEST
+FILTER_CALLBACK
 FILTER_FLAG_NONE
 FILTER_REQUIRE_SCALAR
 FILTER_REQUIRE_ARRAY
@@ -11140,6 +11224,29 @@ FILTER_FLAG_ENCODE_HIGH
 FILTER_FLAG_ENCODE_AMP
 FILTER_FLAG_NO_ENCODE_QUOTES
 FILTER_FLAG_EMPTY_STRING_NULL
+INPUT_POST
+INPUT_GET
+INPUT_COOKIE
+INPUT_ENV
+INPUT_SERVER
+INPUT_SESSION
+INPUT_REQUEST
+FILTER_UNSAFE_RAW
+FILTER_DEFAULT
+FILTER_SANITIZE_STRING
+FILTER_SANITIZE_STRIPPED
+FILTER_SANITIZE_ENCODED
+FILTER_SANITIZE_SPECIAL_CHARS
+FILTER_SANITIZE_FULL_SPECIAL_CHARS
+FILTER_SANITIZE_EMAIL
+FILTER_SANITIZE_URL
+FILTER_SANITIZE_NUMBER_INT
+FILTER_SANITIZE_NUMBER_FLOAT
+FILTER_FLAG_ALLOW_FRACTION
+FILTER_FLAG_ALLOW_THOUSAND
+FILTER_FLAG_ALLOW_SCIENTIFIC
+FILTER_SANITIZE_ADD_SLASHES
+FILTER_SANITIZE_MAGIC_QUOTES
 FILTER_VALIDATE_BOOL
 FILTER_VALIDATE_BOOLEAN
 FILTER_VALIDATE_INT
@@ -11164,23 +11271,6 @@ FILTER_FLAG_NO_RES_RANGE
 FILTER_FLAG_NO_PRIV_RANGE
 FILTER_FLAG_GLOBAL_RANGE
 FILTER_VALIDATE_MAC
-FILTER_UNSAFE_RAW
-FILTER_DEFAULT
-FILTER_SANITIZE_STRING
-FILTER_SANITIZE_STRIPPED
-FILTER_SANITIZE_ENCODED
-FILTER_SANITIZE_SPECIAL_CHARS
-FILTER_SANITIZE_FULL_SPECIAL_CHARS
-FILTER_SANITIZE_EMAIL
-FILTER_SANITIZE_URL
-FILTER_SANITIZE_NUMBER_INT
-FILTER_SANITIZE_NUMBER_FLOAT
-FILTER_FLAG_ALLOW_FRACTION
-FILTER_FLAG_ALLOW_THOUSAND
-FILTER_FLAG_ALLOW_SCIENTIFIC
-FILTER_SANITIZE_ADD_SLASHES
-FILTER_SANITIZE_MAGIC_QUOTES
-FILTER_CALLBACK
 FTP_ASCII
 FTP_AUTOSEEK
 FTP_AUTORESUME
@@ -11711,6 +11801,7 @@ IMAGETYPE_ICO
 IMAGETYPE_WEBP
 IMAGETYPE_AVIF
 IMAGETYPE_HEIF
+IMAGETYPE_SVG
 IMAGETYPE_UNKNOWN
 IMAGETYPE_COUNT
 PNG_NO_FILTER
@@ -12844,6 +12935,7 @@ MYSQLI_READ_DEFAULT_FILE
 MYSQLI_OPT_CAN_HANDLE_EXPIRED_PASSWORDS
 MYSQLI_OPT_LOAD_DATA_LOCAL_DIR
 MYSQLI_OPT_CONNECT_TIMEOUT
+MYSQLI_OPT_COMPRESS
 MYSQLI_OPT_READ_TIMEOUT
 MYSQLI_OPT_LOCAL_INFILE
 MYSQLI_OPT_INT_AND_FLOAT_NATIVE
@@ -13286,7 +13378,6 @@ SI_NOINFO
 SI_KERNEL
 SI_QUEUE
 SI_TIMER
-SI_MSGGQ
 SI_ASYNCIO
 SI_SIGIO
 SI_TKILL
@@ -13455,6 +13546,30 @@ PDO::PARAM_EVT_FETCH_PRE
 PDO::PARAM_EVT_FETCH_POST
 PDO::PARAM_EVT_NORMALIZE
 PDO::SQLITE_DETERMINISTIC
+PDO::SQLITE_ATTR_EXTENDED_RESULT_CODES
+PDO::SQLITE_ATTR_OPEN_FLAGS
+PDO::SQLITE_ATTR_READONLY_STATEMENT
+PDO::SQLITE_OPEN_READONLY
+PDO::SQLITE_OPEN_READWRITE
+PDO::SQLITE_OPEN_CREATE
+PDO::FETCH_DEFAULT
+PDO::FETCH_ASSOC
+PDO::FETCH_BOTH
+PDO::FETCH_NAMED
+PDO::FETCH_NUM
+PDO::FETCH_COLUMN
+PDO::FETCH_KEY_PAIR
+PDO::FETCH_FUNC
+PDO::FETCH_OBJ
+PDO::FETCH_CLASS
+PDO::FETCH_CLASSTYPE
+PDO::FETCH_PROPS_LATE
+PDO::FETCH_SERIALIZE
+PDO::FETCH_BOUND
+PDO::FETCH_INTO
+PDO::FETCH_LAZY
+PDO::FETCH_GROUP
+PDO::FETCH_UNIQUE
 PDO::CUBRID_ATTR_ISOLATION_LEVEL
 PDO::CUBRID_ATTR_LOCK_TIMEOUT
 PDO::CUBRID_ATTR_MAX_STRING_LENGTH
@@ -13483,6 +13598,13 @@ PDO::CUBRID_SCH_PRIMARY_KEY
 PDO::CUBRID_SCH_IMPORTED_KEYS
 PDO::CUBRID_SCH_EXPORTED_KEYS
 PDO::CUBRID_SCH_CROSS_REFERENCE
+PDO::DBLIB_ATTR_CONNECTION_TIMEOUT
+PDO::DBLIB_ATTR_QUERY_TIMEOUT
+PDO::DBLIB_ATTR_STRINGIFY_UNIQUEIDENTIFIER
+PDO::DBLIB_ATTR_VERSION
+PDO::DBLIB_ATTR_TDS_VERSION
+PDO::DBLIB_ATTR_SKIP_EMPTY_ROWSETS
+PDO::DBLIB_ATTR_DATETIME_CONVERT
 PDO::FB_ATTR_DATE_FORMAT
 PDO::FB_ATTR_TIME_FORMAT
 PDO::FB_ATTR_TIMESTAMP_FORMAT
@@ -13678,6 +13800,7 @@ POSIX_SC_NPROCESSORS_CONF
 POSIX_SC_NPROCESSORS_ONLN
 POSIX_SC_CHILD_MAX
 POSIX_SC_CLK_TCK
+POSIX_SC_OPEN_MAX
 ps_LINECAP_BUTT
 ps_LINECAP_ROUND
 ps_LINECAP_SQUARED
@@ -14648,6 +14771,24 @@ SO_EXCLBIND
 SO_NOSIGPIPE
 SO_LINGER_SEC
 SO_BINDTOIFINDEX
+SHUT_RD
+SHUT_WR
+SHUT_RDWR
+UDP_SEGMENT
+SO_BUSY_POLL
+IP_BINDANY
+TCP_FUNCTION_BLK
+TCP_FUNCTION_ALIAS
+TCP_REUSPORT_LB_NUMA
+TCP_REUSPORT_LB_NUMA_NODOM
+TCP_REUSPORT_LB_NUMA_CURDOM
+TCP_BBR_ALGORITHM
+IPPROTO_ICMP
+IPPROTO_ICMPV6
+ETH_P_IP
+ETH_P_IPV6
+ETH_P_LOOP
+ETH_P_ALL
 SODIUM_LIBRARY_VERSION
 SODIUM_LIBRARY_MAJOR_VERSION
 SODIUM_LIBRARY_MINOR_VERSION
@@ -14697,6 +14838,18 @@ SODIUM_CRYPTO_KX_SESSIONKEYBYTES
 SODIUM_CRYPTO_KX_PUBLICKEYBYTES
 SODIUM_CRYPTO_KX_SECRETKEYBYTES
 SODIUM_CRYPTO_KX_KEYPAIRBYTES
+SODIUM_CRYPTO_KEM_PUBLICKEYBYTES
+SODIUM_CRYPTO_KEM_SECRETKEYBYTES
+SODIUM_CRYPTO_KEM_CIPHERTEXTBYTES
+SODIUM_CRYPTO_KEM_SHAREDSECRETBYTES
+SODIUM_CRYPTO_KEM_SEEDBYTES
+SODIUM_CRYPTO_KEM_KEYPAIRBYTES
+SODIUM_CRYPTO_KEM_MLKEM768_PUBLICKEYBYTES
+SODIUM_CRYPTO_KEM_MLKEM768_SECRETKEYBYTES
+SODIUM_CRYPTO_KEM_MLKEM768_CIPHERTEXTBYTES
+SODIUM_CRYPTO_KEM_MLKEM768_SHAREDSECRETBYTES
+SODIUM_CRYPTO_KEM_MLKEM768_SEEDBYTES
+SODIUM_CRYPTO_KEM_MLKEM768_KEYPAIRBYTES
 SODIUM_CRYPTO_GENERICHASH_BYTES
 SODIUM_CRYPTO_GENERICHASH_BYTES_MIN
 SODIUM_CRYPTO_GENERICHASH_BYTES_MAX
@@ -15989,13 +16142,14 @@ YAF_ENVIRON
 YAF_ERR_STARTUP_FAILED
 YAF_ERR_ROUTE_FAILED
 YAF_ERR_DISPATCH_FAILED
-YAF_ERR_AUTOLOAD_FAILED
 YAF_ERR_NOTFOUND_MODULE
 YAF_ERR_NOTFOUND_CONTROLLER
 YAF_ERR_NOTFOUND_ACTION
 YAF_ERR_NOTFOUND_VIEW
 YAF_ERR_CALL_FAILED
+YAF_ERR_AUTOLOAD_FAILED
 YAF_ERR_TYPE_ERROR
+YAF_ERR_ACCESS_ERROR
 YAML_ANY_SCALAR_STYLE
 YAML_PLAIN_SCALAR_STYLE
 YAML_SINGLE_QUOTED_SCALAR_STYLE
@@ -16020,20 +16174,30 @@ YAML_CR_BREAK
 YAML_LN_BREAK
 YAML_CRLN_BREAK
 YAR_VERSION
+YAR_HAS_MSGPACK
 YAR_CLIENT_PROTOCOL_HTTP
+YAR_CLIENT_PROTOCOL_TCP
+YAR_CLIENT_PROTOCOL_UNIX
 YAR_OPT_PACKAGER
+YAR_OPT_PERSISTENT
 YAR_OPT_TIMEOUT
 YAR_OPT_CONNECT_TIMEOUT
 YAR_OPT_HEADER
+YAR_OPT_RESOLVE
+YAR_OPT_PROXY
+YAR_OPT_PROVIDER
+YAR_OPT_TOKEN
 YAR_PACKAGER_PHP
 YAR_PACKAGER_JSON
+YAR_PACKAGER_MSGPACK
 YAR_ERR_OKEY
+YAR_ERR_PACKAGER
+YAR_ERR_PROTOCOL
+YAR_ERR_REQUEST
 YAR_ERR_OUTPUT
 YAR_ERR_TRANSPORT
-YAR_ERR_REQUEST
-YAR_ERR_PROTOCOL
-YAR_ERR_PACKAGER
 YAR_ERR_EXCEPTION
+YAR_ERR_FORBIDDEN
 ZipArchive::CREATE
 ZipArchive::OVERWRITE
 ZipArchive::EXCL
